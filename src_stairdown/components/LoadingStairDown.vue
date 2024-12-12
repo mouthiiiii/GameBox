@@ -16,8 +16,8 @@ import loadingStep from "../assets/loading/loading_step.svg";
   .ball {
     position: absolute;
     z-index: 99;
-    margin-left: 220px;
-    margin-top: 20px;
+    margin-left: 145px;
+    margin-top: 95px;
     width: 40px;
     height: 40px;
     border-radius: 50%;

@@ -19,7 +19,7 @@ const clickStart = () => {
     maskZIndex.value = 999
     setTimeout(() => {
         router.push('/Loading')
-    }, 1000);
+    }, 500);
 }
 
 </script>
