@@ -1,15 +1,25 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
+import { useRouter } from 'vue-router';
 import LoadingStairDown from '../components/LoadingStairDown.vue';
 import LoadingText from '../components/LoadingText.vue';
+
+const router = useRouter()
+
+let goToGame
 
 const componentOpacity = ref(0)
 
 onMounted(() => {
     setTimeout(() => {
-        
         componentOpacity.value = 1
     }, 0);
+    goToGame = setTimeout(() => {
+        router.push('/StairsDown')
+    }, 5000);
+})
+onUnmounted(() => {
+    clearTimeout(goToGame)
 })
 </script>
 <template>

@@ -1,23 +1,50 @@
-<template>
-  <div class="count">{{ count }} m</div>
-  <div class="game-container">
-    <div class="controller">
-      <button type="button" @touchstart="roleGoLeft" @touchend="roleStop" @contextmenu.prevent></button>
-      <button type="button" @touchstart="roleGoRight" @touchend="roleStop" @contextmenu.prevent></button>
-    </div>
-    <canvas ref="gameCanvas" width="1080" height="1720"></canvas>
-    <div v-if="isGameOver" class="overlay">
-      <button @click="restartGame">重新開始</button>
-    </div>
-  </div>
-</template>
-
 <script setup>
-import { ref, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
+
+import pause from "../assets/pause.svg"
+import play from "../assets/play.svg"
+import hpSlot from "../assets/hp-slot.png"
+import hpFill from "../assets/hp-fill.svg"
+
+import bgBottom from "../assets/stairsDown/material/background_bottom.png"
+import cloud1 from "../assets/stairsDown/material/cloud1.png"
+import cloud2 from "../assets/stairsDown/material/cloud2.png"
+import cloud3 from "../assets/stairsDown/material/cloud3.png"
+import chamNormal from "../assets/stairsDown/role/cham_normal.png"
+import chamDie from "../assets/stairsDown/test/die.png"
+import chamLeft1 from "../assets/stairsDown/role/cham_left1.png"
+import chamLeft2 from "../assets/stairsDown/role/cham_left2.png"
+import chamRight1 from "../assets/stairsDown/role/cham_right1.png"
+import chamRight2 from "../assets/stairsDown/role/cham_right2.png"
+import stair from "../assets/stairsDown/material/stairs.png"
+import spikeStair from "../assets/stairsDown/material/spike_stairs.png"
+import spikeStairTop from "../assets/stairsDown/material/spike_top.png"
+
 
 let countFn = null
 
 const count = ref(0)
+
+const gameStatus = ref(false)
+
+const amountLife = 5 // 總血量
+const activeLife = ref(5) // 當前血量
+
+const formattedCount = computed(() => {
+  return count.value.toString().padStart(5, '0')
+})
+
+const lifeStatus = computed(() => {
+  let arr = new Array(amountLife)
+  for(let i=0;i<arr.length;i++) {
+    if(i < activeLife.value) {
+      arr[i] = true
+    }
+  }
+  console.log(activeLife.value)
+  console.log(arr)
+  return arr
+})
 
 const gameCanvas = ref(null);
 const isGameOver = ref(false);
@@ -38,21 +65,21 @@ const player = {
 };
 
 let backgroundImage = new Image();
-backgroundImage.src = '/src_stairdown/assets/stairsDown/material/background_bottom.png'
+backgroundImage.src = bgBottom;
 let cloudImage1 = new Image();
-cloudImage1.src = '/src_stairdown/assets/stairsDown/material/cloud1.png'
+cloudImage1.src = cloud1
 let cloudImage2 = new Image();
-cloudImage2.src = '/src_stairdown/assets/stairsDown/material/cloud2.png'
+cloudImage2.src = cloud2
 let cloudImage3 = new Image();
-cloudImage3.src = '/src_stairdown/assets/stairsDown/material/cloud3.png'
+cloudImage3.src = cloud3
 let playerImage = new Image();
-playerImage.src = '/src_stairdown/assets/stairsDown/test/cham_normal.png'
+playerImage.src = chamNormal
 let stairImage = new Image();
-stairImage.src = '/src_stairdown/assets/stairsDown/material/stairs.png'
+stairImage.src = stair;
 let spikeStairsImage = new Image();
-spikeStairsImage.src = '/src_stairdown/assets/stairsDown/material/spike_stairs.png'
+spikeStairsImage.src = spikeStair
 let spikeTopImage = new Image();
-spikeTopImage.src = '/src_stairdown/assets/stairsDown/material/spike_top.png'
+spikeTopImage.src = spikeStairTop
 
 let roleGoRightAnimation = null;
 let roleGoLeftAnimation = null;
@@ -156,7 +183,7 @@ function handleCollision() {
 
 function checkGameOver() {
   if (player.y < 90 || player.y > gameCanvas.value.height) {
-    playerImage.src = '/src_stairdown/assets/stairsDown/test/die.png'
+    playerImage.src = chamDie
     clearInterval(countFn)
     cancelAnimationFrame(gameLoop);
     isGameOver.value = true;
@@ -218,21 +245,21 @@ function handleKeydown(event) {
   if (event.key === 'ArrowLeft') {
     player.speedX = -5;
     roleGoLeftAnimation = setInterval(() => {
-      if(playerImage.src === 'http://localhost:1303/src_stairdown/assets/stairsDown/test/cham_left1.png') {
-        playerImage.src = '/src_stairdown/assets/stairsDown/test/cham_left2.png'
+      if(playerImage.src === chamLeft1) {
+        playerImage.src = chamLeft2
       } else {
       }
     }, 500)
-    playerImage.src = '/src_stairdown/assets/stairsDown/test/cham_left1.png'
+    playerImage.src = chamLeft1
   } else if (event.key === 'ArrowRight') {
     player.speedX = 5;
     clearInterval(roleGoLeftAnimation)
-    playerImage.src = '/src_stairdown/assets/stairsDown/test/cham_right1.png'
+    playerImage.src = chamRight1
   } else if (event.key === ' ') {
     if (player.onGround) {
       player.speedY = player.jumpPower;
       player.onGround = false;
-      playerImage.src = '/src_stairdown/assets/stairsDown/test/cham_normal.png'
+      playerImage.src = chamNormal
     }
   }
 }
@@ -241,7 +268,7 @@ function handleKeyup(event) {
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     player.speedX = 0;
     clearInterval(roleGoLeftAnimation)
-    playerImage.src = '/src_stairdown/assets/stairsDown/test/cham_normal.png'
+    playerImage.src = chamNormal
   }
 }
 
@@ -249,12 +276,12 @@ function roleGoLeft() {
   clearInterval(roleGoRightAnimation)
   roleGoRightAnimation = null
   player.speedX = -5
-  playerImage.src = '/src_stairdown/assets/stairsDown/test/cham_left1.png'
+  playerImage.src = chamLeft1
   roleGoLeftAnimation = setInterval(() => {
-    if(playerImage.src === 'http://localhost:1303/src_stairdown/assets/stairsDown/test/cham_left1.png') {
-      playerImage.src = '/src_stairdown/assets/stairsDown/test/cham_left2.png'
+    if(playerImage.src === chamLeft1) {
+      playerImage.src = chamLeft2
     } else {
-      playerImage.src = '/src_stairdown/assets/stairsDown/test/cham_left1.png'
+      playerImage.src = chamLeft1
     }
 
   }, 150)
@@ -264,12 +291,12 @@ function roleGoRight() {
   clearInterval(roleGoLeftAnimation)
   roleGoLeftAnimation = null
   player.speedX = 5
-  playerImage.src = '/src_stairdown/assets/stairsDown/test/cham_right1.png'
+  playerImage.src = chamRight1
   roleGoRightAnimation = setInterval(() => {
-    if(playerImage.src === 'http://localhost:1303/src_stairdown/assets/stairsDown/test/cham_right1.png') {
-      playerImage.src = '/src_stairdown/assets/stairsDown/test/cham_right2.png'
+    if(playerImage.src === chamRight1) {
+      playerImage.src = chamRight2
     } else {
-      playerImage.src = '/src_stairdown/assets/stairsDown/test/cham_right1.png'
+      playerImage.src = chamRight1
     }
 
   }, 150)
@@ -281,11 +308,11 @@ function roleStop() {
   clearInterval(roleGoRightAnimation)
   roleGoLeftAnimation = null
   roleGoRightAnimation = null
-  playerImage.src = '/src_stairdown/assets/stairsDown/test/cham_normal.png'
+  playerImage.src = chamNormal
 }
 
 function restartGame() {
-  playerImage.src = '/src_stairdown/assets/stairsDown/test/cham_normal.png'
+  playerImage.src = chamNormal
   count.value = 0
   player.x = 495;
   player.y = 300;
@@ -297,6 +324,11 @@ function restartGame() {
   }, 1000)
   createStairs();
   update();
+}
+
+function clickChangeGameStatus() {
+  gameStatus.value = !gameStatus.value
+  activeLife.value--
 }
 
 onMounted(() => {
@@ -315,7 +347,7 @@ onMounted(() => {
   // setTimeout(() => {
     
   // }, 1000);
-  update();
+  // update();
   countFn = setInterval(() => {
     count.value++
   }, 1000)
@@ -325,14 +357,63 @@ onMounted(() => {
 });
 
 </script>
-
+<template>
+  <div class="header">
+    <ul class="hp">
+      <li v-for="life in lifeStatus">
+        <img :src="hpFill" class="active-hp" :style="{ transform: life?'scale(1)':'scale(0)'}" alt="" >
+        <img :src="hpSlot" alt="">
+      </li>
+    </ul>
+    <div class="grades">
+      <div>階梯</div>
+      <div class="count">{{ formattedCount }}</div>
+    </div>
+    <div>
+      <button type="button" @click="clickChangeGameStatus()">
+        <img :src="pause" v-if="gameStatus" alt="">
+        <img :src="play" v-if="!gameStatus" alt="">
+      </button>
+    </div>
+  </div>
+  <div class="game-container">
+    <div class="controller">
+      <button class="control" type="button" @touchstart="roleGoLeft" @touchend="roleStop" @contextmenu.prevent></button>
+      <button class="control" type="button" @touchstart="roleGoRight" @touchend="roleStop" @contextmenu.prevent></button>
+    </div>
+    <canvas ref="gameCanvas" width="1080" height="1720"></canvas>
+    <div v-if="isGameOver" class="overlay">
+      <button @click="restartGame">重新開始</button>
+    </div>
+  </div>
+</template>
 <style lang="scss">
-.count {
+.header {
   height: 180px;
-  font-size: 64px;
+  padding-right: 48px;
+  padding-left: 48px;
   display: flex;
-  justify-content: end;
+  justify-content: space-between;
   align-items: center;
+  background-image: url(../assets/bgBrick.png);
+  background-color: #8EB9C7;
+  .hp {
+    display: flex;
+    .active-hp {
+      position: absolute;
+      transition: transform 0.3s;
+    }
+  }
+  .grades {
+    display: flex;
+    font-family: GenSenRounded;
+    font-weight: 700;
+    font-size: 64px;
+    color: #FFFFFF;
+    .count {
+      margin-left: 40px;
+    }
+  }
 }
 .game-container {
   display: flex;
@@ -377,7 +458,7 @@ canvas {
   align-items: center;
   background-color: rgba(0, 0, 0, 0.5);
 }
-button {
+.control {
   padding: 10px 20px;
   font-size: 18px;
   background-color: white;
