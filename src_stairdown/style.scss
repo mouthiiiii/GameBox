@@ -48,8 +48,28 @@ body {
 }
 ul {
   list-style-type: none;
+  padding: 0;
+  margin: 0;
 }
 button {
   border: none;
   background-color: transparent;
+}
+.success-btn {
+  background: linear-gradient(180deg, #02EAE4 0%, #00EBE5 25.5%, #00D9D8 25.51%, #01D9D8 64.5%, #00C9C1 64.51%, #00C9C1 92.5%);
+  border: 2px solid #048298;
+  box-shadow: 6px 12px 12px 0px #00000040;
+  box-shadow: 0px 12px 0px 0px #048298, 0px -2px 0px 0px #FFFFFF inset;
+  &:active {
+      background: #02EAE4;
+  }
+}
+.warn-btn {
+  background: linear-gradient(180deg, #FE5F85 0%, #FA6082 25.5%, #FF4867 25.51%, #FF4867 64.5%, #F62F59 64.51%, #F73058 92.5%);
+  border: 2px solid #C8022B;
+  box-shadow: 6px 12px 12px 0px #00000040;
+  box-shadow: 0px 12px 0px 0px #C8022B, 0px -2px 0px 0px #FFFFFF inset;
+  &:active {
+      background: #FE5F85;
+  }
 }

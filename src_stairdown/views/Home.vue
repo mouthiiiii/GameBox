@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from "vue"
 import { useRouter } from "vue-router"
+import Dialog from '../components/Dialog.vue'
 
 import brickWall from "../assets/brickWall.png"
 import spikeTop from "../assets/stairsDown/material/spike_top.png"
@@ -17,6 +18,8 @@ const router = useRouter()
 
 const maskZIndex = ref(-1)
 
+const isIllustrateOpen = ref(false)
+
 const clickStart = () => {
     maskZIndex.value = 999
     setTimeout(() => {
@@ -24,9 +27,32 @@ const clickStart = () => {
     }, 500);
 }
 
+const clickIllustrate = () => {
+    isIllustrateOpen.value = true
+}
+
+const clickCloseDialog = () => {
+    isIllustrateOpen.value = false
+}
+
 </script>
 <template>
     <div class="home">
+        <Dialog class="dialog" :title="'遊戲說明'" :style="{ left: isIllustrateOpen?'calc(50% - 400px)':'-830px'}">
+            <div class="bookmark">
+                <button type="button" @click="clickCloseDialog">返回</button>
+            </div>
+            <ul class="wrapper">
+                <li class="wrapper-item">1.點擊螢幕左右側控制人物移動</li>
+                <li class="wrapper-item">2.躲避尖刺</li>
+                <li class="wrapper-item">3.不要往下墜</li>
+                <li class="wrapper-item">4.下越多層活越久得分越高</li>
+            </ul>
+            <button class="btn success-btn" type="button" @click="clickStart">
+                <img :src="iconStart" alt="">
+                <div>開始</div>
+            </button>
+        </Dialog>
         <div class="mask" :style="{ zIndex: maskZIndex, opacity: maskZIndex !== -1 ? 1:0 }"></div>
         <div class="header">
             <div class="brick-wall"></div>
@@ -34,15 +60,15 @@ const clickStart = () => {
         </div>
         <div class="content">
             <img class="game-title" :src="gameTitle" alt="">
-            <button class="success-btn" type="button" @click="clickStart()">
+            <button class="btn success-btn" type="button" @click="clickStart">
                 <img :src="iconStart" alt="">
                 <div>開始</div>
             </button>
-            <button class="success-btn" type="button">
+            <button class="btn success-btn" type="button" @click="clickIllustrate">
                 <img :src="iconCaption" alt="">
                 <div>遊戲說明</div>
             </button>
-            <button class="warn-btn" type="button">
+            <button class="btn warn-btn" type="button">
                 <img :src="iconLeave" alt="">
                 <div>離開</div>
             </button>
@@ -58,6 +84,58 @@ const clickStart = () => {
     width: 100%;
     height: 100vh;
     background: linear-gradient(to bottom, #2DBDEF 0, #60C6EE 50%, #8BD2F0 100%);
+    .dialog {
+        position: absolute;
+        z-index: 999;
+        top: calc(50% - 605px);
+        left: calc(50% - 354px);
+        transition: left 0.3s;
+        .bookmark {
+            position: absolute;
+            margin-left: -710px;
+            margin-bottom: -720px;
+            width: 147.5px;
+            height: 104px;
+            background-color: #FF4867;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 0 72px 72px 0;
+            box-shadow: 7px 3px 8px #00000040;
+            &::before {
+                content: "";
+                position: absolute;
+                top: -20px;
+                left: 0;
+                width: 29px;
+                height: 21px;
+                background-color: #C8022B;
+                clip-path: polygon(100% 0, 100% 100%, 0 100%);
+            }
+            button {
+                font-family: GenSenRounded;
+                font-weight: 700;
+                font-size: 40px;
+                letter-spacing: 12px;
+                color: #FFFFFF;
+            }
+        }
+        .wrapper {
+            margin-top: 60px;
+            height: 540px;
+            width: calc(100% - 92px);
+            .wrapper-item {
+                font-family: GenSenRounded;
+                font-weight: 700;
+                font-size: 36px;
+                letter-spacing: 3.6px;
+                color: #FFFFFF;
+                &:not(:last-of-type) {
+                    margin-bottom: 42px;
+                }
+            }
+        }
+    }
     .mask {
         position: absolute;
         width: 100%;
@@ -70,12 +148,15 @@ const clickStart = () => {
         height: 280px;
         .brick-wall {
             width: 100%;
+            min-width: 1080px;
             height: 180px;
             background-image: url(../assets/bgBrick.png);
             background-color: #8EB9C7;
         }
         .spike_top {
             margin-top: -10px;
+            width: 1080px;
+            
         }
         img {
             width: 100%;
@@ -93,7 +174,7 @@ const clickStart = () => {
         .game-title {
             margin-bottom: 90px;
         }
-        button {
+        .btn {
             width: 500px;
             height: 112px;
             border-radius: 91px;
@@ -112,24 +193,7 @@ const clickStart = () => {
                 margin-right: 20px;
             }
         }
-        .success-btn {
-            background: linear-gradient(180deg, #02EAE4 0%, #00EBE5 25.5%, #00D9D8 25.51%, #01D9D8 64.5%, #00C9C1 64.51%, #00C9C1 92.5%);
-            border: 2px solid #048298;
-            box-shadow: 6px 12px 12px 0px #00000040;
-            box-shadow: 0px 12px 0px 0px #048298, 0px -2px 0px 0px #FFFFFF inset;
-            &:active {
-                background: #02EAE4;
-            }
-        }
-        .warn-btn {
-            background: linear-gradient(180deg, #FE5F85 0%, #FA6082 25.5%, #FF4867 25.51%, #FF4867 64.5%, #F62F59 64.51%, #F73058 92.5%);
-            border: 2px solid #C8022B;
-            box-shadow: 6px 12px 12px 0px #00000040;
-            box-shadow: 0px 12px 0px 0px #C8022B, 0px -2px 0px 0px #FFFFFF inset;
-            &:active {
-                background: #FE5F85;
-            }
-        }
+        
     }
     .cloud1, .cloud2, .cloud3 {
         position: absolute;

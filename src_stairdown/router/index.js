@@ -22,6 +22,11 @@ const router = createRouter({
         path: "/StairsDown",
         name: "StairsDown",
         component: () => import("../views/StairsDown.vue")
+      },
+      {
+        path:"/RankList",
+        name: "RankList",
+        component: () => import("../views/RankList.vue")
       }
     ],
   });
