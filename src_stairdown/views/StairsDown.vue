@@ -101,30 +101,15 @@ const stairSpeed = 2; // 樓梯向上移動的速度
 
 function createStairs() {
   stairs = [];
-  spikeStairs = [];
-  stairs.push({
-    x: 420,
-    y: 460,
-    width: stairWidth,
-    height: stairHeight,
-    color: "green",
-  });
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 10; i++) {
     console.log(i, i % 3);
     stairs.push({
       x: Math.random() * (gameCanvas.value.width - stairWidth),
       y: i * stairGap,
       width: stairWidth,
       height: stairHeight,
-      color: "green",
     });
 
-    // spikeStairs.push({
-    //   x: Math.random() * (gameCanvas.value.width - stairWidth),
-    //   y: i * stairGap + stairGap / 2, // 使其與普通樓梯錯開
-    //   width: stairWidth,
-    //   height: stairHeight*2 ,
-    // })
   }
 }
 function drawBackground(ctx) {
@@ -190,7 +175,7 @@ function handleCollision() {
     const isOnStairHorizontally =
       player.x + player.width > stair.x && player.x < stair.x + stair.width;
 
-    if (isAboveStair && isOnStairHorizontally) {
+    if (isAboveStair && isOnStairHorizontally && player.y > 90) {
       player.y = stair.y - player.height; // 把角色放在樓梯上
       player.speedY = stairSpeed; // 讓角色跟隨樓梯速度移動
       player.onGround = true;
@@ -200,10 +185,16 @@ function handleCollision() {
   if (!player.onGround) {
     player.speedY += player.gravity; // 角色自由下墜
   }
+
+  if(player.y < 90) {
+    player.y += stairHeight
+    activeLife.value--;
+    player.speedY += player.gravity; // 角色自由下墜
+  }
 }
 
 function checkGameOver() {
-  if (player.y < 90 || player.y > gameCanvas.value.height) {
+  if (activeLife.value <= 0|| player.y > gameCanvas.value.height) {
     playerImage.src = chamDie;
     clearInterval(countFn);
     cancelAnimationFrame(gameLoop);
@@ -213,7 +204,7 @@ function checkGameOver() {
 }
 
 function update() {
-  if(!gameStatus.value) return
+  if (!gameStatus.value) return;
 
   const ctx = gameCanvas.value.getContext("2d");
   ctx.clearRect(0, 0, gameCanvas.value.width, gameCanvas.value.height);
@@ -358,14 +349,14 @@ function clickRestart() {
   restartGame();
 }
 
-function clickIllustrate () {}
+function clickIllustrate() {}
 
-function clickLeave () {
+function clickLeave() {
   router.push("/");
 }
 
-function clickGoRankList () {
-  router.push("/RankList")
+function clickGoRankList() {
+  router.push("/RankList");
 }
 
 onMounted(() => {
@@ -373,17 +364,7 @@ onMounted(() => {
   canvas.width = 1080;
   canvas.height = 1720;
 
-  // stairs.push({
-  //   x: 420,
-  //   y: 460,
-  //   width: stairWidth,
-  //   height: stairHeight,
-  //   color: 'green'
-  // })
   createStairs();
-  // setTimeout(() => {
-
-  // }, 1000);
   update();
   countFn = setInterval(() => {
     if (gameStatus.value) {
@@ -395,10 +376,10 @@ onMounted(() => {
   window.addEventListener("keyup", handleKeyup);
 });
 watch(gameStatus, (newValue) => {
-  if(newValue) {
-    update()
+  if (newValue) {
+    update();
   }
-})
+});
 </script>
 <template>
   <div class="mask" v-if="isGameOver || !gameStatus"></div>
@@ -411,8 +392,12 @@ watch(gameStatus, (newValue) => {
     :style="{ top: isGameOver ? 'calc(50% - 384px)' : '100%' }"
   >
     <div class="score">{{ formattedCount }}</div>
-    <button class="btn success-btn bottom-outside" type="button" @click="clickGoRankList">
-      <img :src="iconRank" alt="">
+    <button
+      class="btn success-btn bottom-outside"
+      type="button"
+      @click="clickGoRankList"
+    >
+      <img :src="iconRank" alt="" />
       <div>進入排行榜</div>
     </button>
   </Dialog>
@@ -489,9 +474,6 @@ watch(gameStatus, (newValue) => {
       ></button>
     </div>
     <canvas ref="gameCanvas" width="1080" height="1720"></canvas>
-    <!-- <div v-if="isGameOver" class="overlay">
-      <button @click="restartGame">重新開始</button>
-    </div> -->
   </div>
 </template>
 <style lang="scss" scoped>
@@ -502,7 +484,7 @@ watch(gameStatus, (newValue) => {
   left: 0;
   width: 100%;
   height: 100vh;
-  background-color: #FFFFFF66;
+  background-color: #ffffff66;
 }
 .dialog-score {
   position: absolute;
@@ -530,8 +512,8 @@ watch(gameStatus, (newValue) => {
     letter-spacing: 19.2px;
     color: #ffffff;
     img {
-        margin-right: 20px;
-      }
+      margin-right: 20px;
+    }
   }
   .bottom-outside {
     position: absolute;
@@ -624,17 +606,6 @@ canvas {
       border-color: transparent;
     }
   }
-}
-.overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background-color: rgba(0, 0, 0, 0.5);
 }
 .control {
   padding: 10px 20px;

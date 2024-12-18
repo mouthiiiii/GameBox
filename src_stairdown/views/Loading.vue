@@ -42,7 +42,7 @@ onUnmounted(() => {
     }
     .loading-text {
         position: fixed;
-        bottom: 20px;
+        bottom: 68px;
         right: 50px;
         transition: opacity 0.5s; 
     }
