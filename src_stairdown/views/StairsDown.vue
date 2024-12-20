@@ -33,7 +33,16 @@ let preparationBackFn = null;
 
 const router = useRouter();
 
+const illustrateList = [
+    "1.點擊螢幕左右側控制人物移動",
+    "2.躲避尖刺",
+    "3.不要往下墜",
+    "4.下越多層活越久得分越高"
+]
+
 const count = ref(0);
+
+const illustrateAction = ref(false);
 
 const gameStatus = ref(true);
 
@@ -64,7 +73,7 @@ let gameLoop;
 
 const player = {
   x: 495,
-  y: 300,
+  y: 600,
   width: 90,
   height: 160,
   color: "blue",
@@ -76,20 +85,20 @@ const player = {
 };
 
 let backgroundImage = new Image();
-backgroundImage.src = bgBottom;
 let cloudImage1 = new Image();
-cloudImage1.src = cloud1;
 let cloudImage2 = new Image();
-cloudImage2.src = cloud2;
 let cloudImage3 = new Image();
-cloudImage3.src = cloud3;
 let playerImage = new Image();
-playerImage.src = chamNormal;
 let stairImage = new Image();
-stairImage.src = stair;
 let spikeStairsImage = new Image();
-spikeStairsImage.src = spikeStair;
 let spikeTopImage = new Image();
+backgroundImage.src = bgBottom;
+cloudImage1.src = cloud1;
+cloudImage2.src = cloud2;
+cloudImage3.src = cloud3;
+playerImage.src = chamNormal;
+stairImage.src = stair;
+spikeStairsImage.src = spikeStair;
 spikeTopImage.src = spikeStairTop;
 
 let roleGoRightAnimation = null;
@@ -104,13 +113,40 @@ const stairSpeed = 2; // 樓梯向上移動的速度
 
 function createStairs() {
   stairs = [];
-  for (let i = 0; i < 10; i++) {
-    stairs.push({
-      x: Math.random() * (gameCanvas.value.width - stairWidth),
-      y: i * stairGap,
-      width: stairWidth,
-      height: stairHeight,
-    });
+  stairs.push({
+    x: 420, // 固定的 X 座標
+    y: 760, // 固定的 Y 座標，靠近底部
+    width: 240, // 階梯寬度
+    height: 40, // 階梯高度
+  });
+  for (let i = 1; i < 8; i++) {
+    let newStair;
+    let isOverlapping;
+
+    do {
+      isOverlapping = false;
+      newStair = {
+        x: Math.random() * (gameCanvas.value.width - stairWidth),
+        y: i * stairGap,
+        width: 240,
+        height: 40,
+      };
+
+      // 檢查與所有已生成階梯的重疊
+      for (const stair of stairs) {
+        if (
+          newStair.x < stair.x + stair.width &&
+          newStair.x + newStair.width > stair.x &&
+          newStair.y < stair.y + stair.height &&
+          newStair.y + newStair.height > stair.y
+        ) {
+          isOverlapping = true; // 發生重疊
+          break;
+        }
+      }
+    } while (isOverlapping);
+
+    stairs.push(newStair);
   }
 }
 function drawBackground(ctx) {
@@ -206,12 +242,12 @@ function checkGameOver() {
 
 function update() {
   if (!gameStatus.value) return;
-  
+
   const ctx = gameCanvas.value.getContext("2d");
   ctx.clearRect(0, 0, gameCanvas.value.width, gameCanvas.value.height);
-  
+
   drawBackground(ctx);
-  
+
   // 更新樓梯位置
   stairs.forEach((stair) => {
     stair.y -= stairSpeed;
@@ -220,7 +256,7 @@ function update() {
       stair.x = Math.random() * (gameCanvas.value.width - stairWidth);
     }
   });
-  
+
   // 更新角色位置
   player.x += player.speedX;
   player.y += player.speedY;
@@ -322,7 +358,7 @@ function restartGame() {
   player.speedX = 0;
   player.speedY = 5;
   isGameOver.value = false;
-  stairs = []
+  stairs = [];
   createStairs();
   gameStatus.value = true;
 }
@@ -333,13 +369,22 @@ function clickChangeGameStatus() {
 
 function clickContinue() {
   gameStatus.value = true;
+  if(illustrateAction.value) {
+    illustrateAction.value = false
+  }
 }
 
 function clickRestart() {
-  router.push('/Loading')
+  router.push("/Loading");
 }
 
-function clickIllustrate() {}
+function clickIllustrate() {
+  illustrateAction.value = true;
+}
+
+function clickCloseIllustrate() {
+  illustrateAction.value = false
+}
 
 function clickLeave() {
   router.push("/");
@@ -350,7 +395,6 @@ function clickGoRankList() {
 }
 
 onMounted(() => {
-  
   const canvas = gameCanvas.value;
   canvas.width = 1080;
   canvas.height = 1720;
@@ -372,37 +416,40 @@ onMounted(() => {
   window.addEventListener("keyup", handleKeyup);
 });
 onBeforeUnmount(() => {
-  clearInterval(countFn)
-  clearInterval(preparationFn)
-  cancelAnimationFrame(gameLoop)
-})
-watch(gameStatus, (newValue) => {
-  if (newValue) {
-    console.log(newValue)
-    preparation.value = 3;
-    isPreparating.value = true;
-    preparationFn = setInterval(() => {
-      preparation.value--;
-    }, 1000);
-    preparationBackFn = setTimeout(() => {
-      countFn = setInterval(() => {
-        if (gameStatus.value) {
-          count.value++;
-        }
-      }, 1000);
-      update();
-      isPreparating.value = false;
-      clearInterval(preparationFn);
-    }, 4000);
-  } else {
-    clearInterval(countFn);
-    clearInterval(preparationFn)
-    clearTimeout(preparationBackFn)
-  }
-}, {
-  immediate: true
+  clearInterval(countFn);
+  clearInterval(preparationFn);
+  cancelAnimationFrame(gameLoop);
 });
-
+watch(
+  gameStatus,
+  (newValue) => {
+    if (newValue) {
+      console.log(newValue);
+      preparation.value = 3;
+      isPreparating.value = true;
+      preparationFn = setInterval(() => {
+        preparation.value--;
+      }, 1000);
+      preparationBackFn = setTimeout(() => {
+        countFn = setInterval(() => {
+          if (gameStatus.value) {
+            count.value++;
+          }
+        }, 1000);
+        update();
+        isPreparating.value = false;
+        clearInterval(preparationFn);
+      }, 4000);
+    } else {
+      clearInterval(countFn);
+      clearInterval(preparationFn);
+      clearTimeout(preparationBackFn);
+    }
+  },
+  {
+    immediate: true,
+  }
+);
 </script>
 <template>
   <div class="mask" v-if="isGameOver || !gameStatus"></div>
@@ -416,8 +463,12 @@ watch(gameStatus, (newValue) => {
   >
     <div class="score">{{ formattedCount }}</div>
     <div class="score-action bottom-outside">
-      <button class="circle-btn success-btn" type="button" @click="clickRestart">
-        <img :src="iconReplay" alt="">
+      <button
+        class="circle-btn success-btn"
+        type="button"
+        @click="clickRestart"
+      >
+        <img :src="iconReplay" alt="" />
       </button>
       <button
         class="oval-btn success-btn"
@@ -429,32 +480,57 @@ watch(gameStatus, (newValue) => {
       </button>
     </div>
   </Dialog>
+
   <Dialog
     class="dialog-stop"
     title="遊戲暫停"
     :style="{ top: gameStatus ? '100%' : 'calc(50% - 605px)' }"
   >
+    <div class="bookmark" v-if="illustrateAction">
+      <button type="button" @click="clickCloseIllustrate">返回</button>
+    </div>
+    <ul class="illustrate" :style="{ opacity: illustrateAction?'1': '0'}">
+      <li v-for="illustrate in illustrateList" :style="{ opacity: illustrateAction?'1': '0'}">{{ illustrate }}</li>
+    </ul>
     <ul class="dialog-wrapper">
-      <li>
-        <button class="btn success-btn" type="button" @click="clickContinue">
+      <li
+        class="btn success-btn"
+        :class="{
+          animation_largeIn: !gameStatus,
+          mode_illustrate: illustrateAction,
+        }"
+      >
+        <button type="button" @click="clickContinue">
           <img :src="iconStart" alt="" />
           <div>繼續遊戲</div>
         </button>
       </li>
-      <li>
-        <button class="btn success-btn" type="button" @click="clickRestart">
+      <li
+        class="btn success-btn"
+        :class="{
+          animation_largeIn: !gameStatus,
+          mode_illustrate: illustrateAction,
+        }"
+      >
+        <button type="button" @click="clickRestart">
           <img :src="iconReplay" alt="" />
           <div>重新開始</div>
         </button>
       </li>
-      <li>
-        <button class="btn success-btn" type="button" @click="clickIllustrate">
+      <li
+        class="btn success-btn"
+        :class="{
+          animation_largeIn: !gameStatus,
+          mode_illustrate: illustrateAction,
+        }"
+      >
+        <button type="button" @click="clickIllustrate">
           <img :src="iconCaption" alt="" />
           <div>遊戲說明</div>
         </button>
       </li>
-      <li>
-        <button class="btn warn-btn" type="button" @click="clickLeave">
+      <li class="btn warn-btn" :class="{ animation_largeIn: !gameStatus }">
+        <button type="button" @click="clickLeave">
           <img :src="iconLeave" alt="" />
           <div>離開</div>
         </button>
@@ -521,6 +597,7 @@ watch(gameStatus, (newValue) => {
   height: 100vh;
   background-color: #ffffff66;
 }
+
 .dialog-score {
   position: absolute;
   z-index: 999;
@@ -534,7 +611,6 @@ watch(gameStatus, (newValue) => {
     color: #ffffff;
   }
   .score-action {
-    
     display: flex;
     justify-content: center;
     align-items: center;
@@ -575,22 +651,104 @@ watch(gameStatus, (newValue) => {
   z-index: 999;
   left: calc(50% - 400px);
   transition: top 0.3s;
+  .bookmark {
+            position: absolute;
+            margin-left: -710px;
+            margin-bottom: -720px;
+            width: 147.5px;
+            height: 104px;
+            background-color: #FF4867;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 0 72px 72px 0;
+            box-shadow: 7px 3px 8px #00000040;
+            &::before {
+                content: "";
+                position: absolute;
+                top: -20px;
+                left: 0;
+                width: 29px;
+                height: 21px;
+                background-color: #C8022B;
+                clip-path: polygon(100% 0, 100% 100%, 0 100%);
+            }
+            button {
+                font-family: GenSenRounded;
+                font-weight: 700;
+                font-size: 40px;
+                letter-spacing: 12px;
+                color: #FFFFFF;
+            }
+        }
+  .illustrate {
+    position: absolute;
+    margin-top: -250px;
+  
+    li {
+      font-family: GenSenRounded;
+      font-weight: 700;
+      font-size: 40px;
+      letter-spacing: 4px;
+      color: #FFFFFF;
+      margin-bottom: 42px;
+      transition: opacity 0.3s;
+      transition-delay: 0.3s;
+    }
+  }
   .dialog-wrapper {
-    margin-top: 111px;
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    height: 100%;
+    margin-bottom: 150px;
+    .mode_illustrate {
+      margin-bottom: -112px !important;
+      
+    }
     .btn {
+      position: relative;
+      @for $i from 1 through 4 {
+        &:nth-of-type(#{$i}) {
+          z-index: (4 - $i) * 1 !important;
+        }
+      }
       width: 500px;
       height: 112px;
       border-radius: 91px;
+      box-sizing: border-box;
       display: flex;
       justify-content: center;
       align-items: center;
-
-      font-family: GenSenRounded;
-      font-weight: 700;
-      font-size: 64px;
-      letter-spacing: 19.2px;
-      color: #ffffff;
-      margin-bottom: 56px;
+      transform: scale(0.3);
+      transition: margin-bottom 0.3s;
+      &:not(&:last-of-type) {
+        margin-bottom: 64px;
+      }
+      &.animation_largeIn {
+        animation: largeIn 0.3s forwards;
+        animation-delay: largeIn 0.2s;
+      }
+      @keyframes largeIn {
+        0% {
+          transform: scale(0.3);
+        }
+        90% {
+          transform: scale(1.1);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      button {
+        font-family: GenSenRounded;
+        font-weight: 700;
+        font-size: 64px;
+        letter-spacing: 19.2px;
+        color: #ffffff;
+        display: flex;
+        padding: 0;
+      }
 
       img {
         margin-right: 20px;
