@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, watch } from "vue";
+import { ref, computed, onMounted, watch, onBeforeUnmount } from "vue";
 import { useRouter } from "vue-router";
 import Dialog from "../components/Dialog.vue";
 
@@ -28,12 +28,17 @@ import spikeStair from "../assets/stairsDown/material/spike_stairs.png";
 import spikeStairTop from "../assets/stairsDown/material/spike_top.png";
 
 let countFn = null;
+let preparationFn = null;
+let preparationBackFn = null;
 
 const router = useRouter();
 
 const count = ref(0);
 
 const gameStatus = ref(true);
+
+const preparation = ref(3); // 暫停後的倒數
+const isPreparating = ref(false); // 正在準備的倒數中
 
 const amountLife = 5; // 總血量
 const activeLife = ref(5); // 當前血量
@@ -49,8 +54,6 @@ const lifeStatus = computed(() => {
       arr[i] = true;
     }
   }
-  console.log(activeLife.value);
-  console.log(arr);
   return arr;
 });
 
@@ -102,14 +105,12 @@ const stairSpeed = 2; // 樓梯向上移動的速度
 function createStairs() {
   stairs = [];
   for (let i = 0; i < 10; i++) {
-    console.log(i, i % 3);
     stairs.push({
       x: Math.random() * (gameCanvas.value.width - stairWidth),
       y: i * stairGap,
       width: stairWidth,
       height: stairHeight,
     });
-
   }
 }
 function drawBackground(ctx) {
@@ -186,15 +187,15 @@ function handleCollision() {
     player.speedY += player.gravity; // 角色自由下墜
   }
 
-  if(player.y < 90) {
-    player.y += stairHeight
+  if (player.y < 90) {
+    player.y += stairHeight;
     activeLife.value--;
     player.speedY += player.gravity; // 角色自由下墜
   }
 }
 
 function checkGameOver() {
-  if (activeLife.value <= 0|| player.y > gameCanvas.value.height) {
+  if (activeLife.value <= 0 || player.y > gameCanvas.value.height) {
     playerImage.src = chamDie;
     clearInterval(countFn);
     cancelAnimationFrame(gameLoop);
@@ -205,12 +206,12 @@ function checkGameOver() {
 
 function update() {
   if (!gameStatus.value) return;
-
+  
   const ctx = gameCanvas.value.getContext("2d");
   ctx.clearRect(0, 0, gameCanvas.value.width, gameCanvas.value.height);
-
+  
   drawBackground(ctx);
-
+  
   // 更新樓梯位置
   stairs.forEach((stair) => {
     stair.y -= stairSpeed;
@@ -219,15 +220,7 @@ function update() {
       stair.x = Math.random() * (gameCanvas.value.width - stairWidth);
     }
   });
-
-  // spikeStairs.forEach((stair) => {
-  //   stair.y -= stairSpeed;
-  //   if (stair.y < -stairHeight) {
-  //     stair.y = gameCanvas.value.height;
-  //     stair.x = Math.random() * (gameCanvas.value.width - stairWidth);
-  //   }
-  // });
-
+  
   // 更新角色位置
   player.x += player.speedX;
   player.y += player.speedY;
@@ -329,11 +322,9 @@ function restartGame() {
   player.speedX = 0;
   player.speedY = 5;
   isGameOver.value = false;
-  countFn = setInterval(() => {
-    count.value++;
-  }, 1000);
+  stairs = []
   createStairs();
-  update();
+  gameStatus.value = true;
 }
 
 function clickChangeGameStatus() {
@@ -345,8 +336,7 @@ function clickContinue() {
 }
 
 function clickRestart() {
-  gameStatus.value = true;
-  restartGame();
+  router.push('/Loading')
 }
 
 function clickIllustrate() {}
@@ -360,26 +350,59 @@ function clickGoRankList() {
 }
 
 onMounted(() => {
+  
   const canvas = gameCanvas.value;
   canvas.width = 1080;
   canvas.height = 1720;
 
   createStairs();
-  update();
-  countFn = setInterval(() => {
-    if (gameStatus.value) {
-      count.value++;
-    }
-  }, 1000);
+  // 更新角色位置
+  player.x += player.speedX;
+  player.y += player.speedY;
+  const ctx = gameCanvas.value.getContext("2d");
+  ctx.clearRect(0, 0, gameCanvas.value.width, gameCanvas.value.height);
+  drawBackground(ctx);
+  drawStairs(ctx);
+  drawPlayer(ctx);
+  if (spikeTopImage.complete) {
+    ctx.drawImage(spikeTopImage, 0, 0, gameCanvas.value.width, 100);
+  }
 
   window.addEventListener("keydown", handleKeydown);
   window.addEventListener("keyup", handleKeyup);
 });
+onBeforeUnmount(() => {
+  clearInterval(countFn)
+  clearInterval(preparationFn)
+  cancelAnimationFrame(gameLoop)
+})
 watch(gameStatus, (newValue) => {
   if (newValue) {
-    update();
+    console.log(newValue)
+    preparation.value = 3;
+    isPreparating.value = true;
+    preparationFn = setInterval(() => {
+      preparation.value--;
+    }, 1000);
+    preparationBackFn = setTimeout(() => {
+      countFn = setInterval(() => {
+        if (gameStatus.value) {
+          count.value++;
+        }
+      }, 1000);
+      update();
+      isPreparating.value = false;
+      clearInterval(preparationFn);
+    }, 4000);
+  } else {
+    clearInterval(countFn);
+    clearInterval(preparationFn)
+    clearTimeout(preparationBackFn)
   }
+}, {
+  immediate: true
 });
+
 </script>
 <template>
   <div class="mask" v-if="isGameOver || !gameStatus"></div>
@@ -392,14 +415,19 @@ watch(gameStatus, (newValue) => {
     :style="{ top: isGameOver ? 'calc(50% - 384px)' : '100%' }"
   >
     <div class="score">{{ formattedCount }}</div>
-    <button
-      class="btn success-btn bottom-outside"
-      type="button"
-      @click="clickGoRankList"
-    >
-      <img :src="iconRank" alt="" />
-      <div>進入排行榜</div>
-    </button>
+    <div class="score-action bottom-outside">
+      <button class="circle-btn success-btn" type="button" @click="clickRestart">
+        <img :src="iconReplay" alt="">
+      </button>
+      <button
+        class="oval-btn success-btn"
+        type="button"
+        @click="clickGoRankList"
+      >
+        <img :src="iconRank" alt="" />
+        <div>進入排行榜</div>
+      </button>
+    </div>
   </Dialog>
   <Dialog
     class="dialog-stop"
@@ -456,6 +484,13 @@ watch(gameStatus, (newValue) => {
       </button>
     </div>
   </div>
+  <div
+    class="preparation"
+    :style="{ backgroundColor: preparation ? '#00000066' : 'transparent' }"
+    v-if="isPreparating"
+  >
+    {{ preparation || "GO!" }}
+  </div>
   <div class="game-container">
     <div class="controller">
       <button
@@ -498,21 +533,36 @@ watch(gameStatus, (newValue) => {
     font-size: 160px;
     color: #ffffff;
   }
-  .btn {
-    width: 708px;
-    height: 112px;
-    border-radius: 91px;
+  .score-action {
+    
     display: flex;
     justify-content: center;
     align-items: center;
 
-    font-family: GenSenRounded;
-    font-weight: 700;
-    font-size: 64px;
-    letter-spacing: 19.2px;
-    color: #ffffff;
-    img {
-      margin-right: 20px;
+    .circle-btn {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 50%;
+      width: 112px;
+      height: 112px;
+      margin-right: 24px;
+    }
+    .oval-btn {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: GenSenRounded;
+      font-weight: 700;
+      font-size: 64px;
+      letter-spacing: 19.2px;
+      color: #ffffff;
+      width: 582px;
+      height: 112px;
+      border-radius: 91px;
+      img {
+        margin-right: 20px;
+      }
     }
   }
   .bottom-outside {
@@ -574,6 +624,23 @@ watch(gameStatus, (newValue) => {
       margin-left: 40px;
     }
   }
+}
+.preparation {
+  position: absolute;
+  z-index: 10;
+  left: calc(50% - 60px);
+  top: calc(50vh - 60px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 120px;
+  height: 120px;
+  background-color: #00000066;
+  border-radius: 12px;
+  font-family: GenSenRounded;
+  font-weight: 700;
+  font-size: 96px;
+  color: #ffffff;
 }
 .game-container {
   display: flex;

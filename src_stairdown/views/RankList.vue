@@ -17,6 +17,7 @@ function clickHome() {
     <button class="btn-home" type="button" @click="clickHome">
         <img :src="iconHome" alt="">
     </button>
+    
     <img class="cloud1" :src="cloud1" alt="" />
     <img class="cloud2" :src="cloud2" alt="" />
     <img class="cloud3" :src="cloud3" alt="" />

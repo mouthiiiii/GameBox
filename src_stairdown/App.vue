@@ -17,5 +17,7 @@
     font-size: 24px;
     background-color: #000000;
     color: #FFFFFF;
+    font-family: GenSenRounded;
+    font-weight: 400;
 }
 </style>
