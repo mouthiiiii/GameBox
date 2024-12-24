@@ -7,7 +7,7 @@ import SVGDelete from "./SVGDelete.vue";
 import close from "./assets/close.png";
 import capFill from "./assets/cap-fill.svg";
 import capEmpty from "./assets/cap-empty.svg";
-import searchIcon from "../../assets/searchIcon.svg";
+import searchIcon from "./assets/searchIcon.svg";
 
 const props = defineProps({
   placeholder: String,
@@ -534,6 +534,8 @@ onMounted(() => {
 </template>
 <style lang="scss" scoped>
 .input-wrapper {
+  font-family: GenSenRounded;
+  font-weight: 500;
   width: 300px;
   height: 72px;
   border: 2px solid #bbbbbb;
@@ -573,6 +575,8 @@ onMounted(() => {
       }
     }
     .placeholder {
+      font-family: GenSenRounded;
+      font-weight: 500;
       font-size: 36px;
       color: #b7b7b7;
     }
@@ -598,7 +602,7 @@ onMounted(() => {
 
 .keyboard {
   position: fixed;
-  z-index: 20;
+  z-index: 200;
   margin-top: 102px;
   left: calc((100% - 864px) / 2);
   width: 864px;
@@ -732,9 +736,9 @@ onMounted(() => {
       }
       .function-button.enter {
         width: 200px;
-        background-color: #f6ab00;
+        background-color: #01D9D8;
         &:active {
-          background-color: #DE9A00;
+          background-color: #52EBEA;
         }
       }
       .function-button.cap {

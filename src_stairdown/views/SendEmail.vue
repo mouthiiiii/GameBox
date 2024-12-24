@@ -1,7 +1,13 @@
 <script setup>
-import { computed, onMounted } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
+
+import DialogConsent from "../components/DialogConsent.vue";
+import Keyboard from "../components/keyboard/Keyboard.vue";
+
+import iconRank from "../assets/icon/rank.svg";
 import iconHome from "../assets/icon/home.svg";
+import iconTick from "../assets/icon/tick.svg";
 import cloud1 from "../assets/stairsDown/material/cloud1.png";
 import cloud2 from "../assets/stairsDown/material/cloud2.png";
 import cloud3 from "../assets/stairsDown/material/cloud3.png";
@@ -10,16 +16,77 @@ import bgBottom from "../assets/stairsDown/material/background_bottom.png";
 const route = useRoute();
 const router = useRouter();
 
+const optionList = ["@gmail.com", "@yahoo.com.tw"];
+const toggleConsent = ref(false); // 同意書彈窗開關
+const btnActive = ref(false)
+const closePrefixKeyboard = ref(false);
+const closeSuffixKeyboard = ref(false);
+const closeIdKeyboard = ref(false)
+const customEmail = ref('');
+const emailSuffix = ref(optionList[0]);
+const id = ref('');
+const isConsentFormAgree = ref(false)
+
 const formattedCount = computed(() => {
   return route.query.score.toString().padStart(5, "0");
 });
+
+function emitsGetPrefixInput(e) {
+  customEmail.value = e
+}
+
+function emitsGetSuffixInput(e) {
+  emailSuffix.value = e
+}
+
+function emitsGetIdInput(e) {
+  id.value = e
+}
+
+function emitCloseModal() {
+  btnActive.value = false;
+}
+
+function clickPrefixKeyboard() {
+  closeSuffixKeyboard.value = !closeSuffixKeyboard.value
+  closeIdKeyboard.value = !closeIdKeyboard.value
+}
+
+function clickSuffixKeyboard() {
+  closePrefixKeyboard.value = !closePrefixKeyboard.value
+  closeIdKeyboard.value = !closeIdKeyboard.value
+}
+
+function clickIdKeyboard() {
+  closeSuffixKeyboard.value = !closeSuffixKeyboard.value
+  closePrefixKeyboard.value = !closePrefixKeyboard.value
+}
+
+function clickConsentAgree() {
+  isConsentFormAgree.value = !isConsentFormAgree.value
+}
+
+function clickShowConsent() {
+  btnActive.value = true
+}
 
 function clickHome() {
   router.push("/");
 }
 
+function clickCheckRank () {
+  router.push("/RankList")
+}
 </script>
 <template>
+  <div class="dialog-wrapper" v-if="btnActive">
+    <DialogConsent
+      :header="'個人資料提供同意書'"
+      :toggleButton="isConsentFormAgree"
+      @closeModal="emitCloseModal"
+      @agreeButton="clickConsentAgree"
+    />
+  </div>
   <div class="send-email">
     <button class="btn-home" type="button" @click="clickHome">
       <img :src="iconHome" alt="" />
@@ -28,14 +95,85 @@ function clickHome() {
       <div class="header">
         <div class="title">登入排行榜</div>
         <div class="content">
-          <div class="content-wrapper">
-            分數 {{ formattedCount }}
-          </div>
+          <div class="content-wrapper">分數 {{ formattedCount }}</div>
         </div>
       </div>
-      <div class="email-wrapper">
-        
+      <ul class="email-wrapper">
+        <li>
+          <div class="input-key">Email</div>
+          <div class="keyboard-wrapper">
+            <div @click="clickPrefixKeyboard">
+              <Keyboard
+                :inputStyle="{
+                  width: '390px',
+                  height: '78px',
+                  border: '2px solid #16414F',
+                  borderRight: 'none',
+                  borderRadius: '48px 0 0 48px',
+                  fontSize: '36px',
+                }"
+                :keyboardMarginTop="'14px'"
+                :placeholder="'請輸入e-mail'"
+                :defaultLan="'en'"
+                :noLan="['zh']"
+                :closeKeyboard="closePrefixKeyboard"
+                @value="emitsGetPrefixInput"
+              />
+            </div>
+            <div @click="clickSuffixKeyboard">
+              <Keyboard
+                :inputStyle="{
+                  width: '390px',
+                  height: '78px',
+                  border: '2px solid #16414F',
+                  borderLeft: 'none',
+                  borderRadius: '0 48px 48px 0',
+                  marginLeft: '-1px'
+                }"
+                :keyboardMarginTop="'14px'"
+                :defaultLan="'en'"
+                :noLan="['zh']"
+                :defaultValue="optionList[0]"
+                :defaultResultList="optionList"
+                :closeKeyboard="closeSuffixKeyboard"
+                @value="emitsGetSuffixInput"
+              />
+            </div>
+          </div>
+        </li>
+        <li>
+          <div class="input-key">ID (每個 Email 只能綁定一個 ID)</div>
+          <div class="keyboard-wrapper" @click="clickIdKeyboard">
+              <Keyboard
+                :inputStyle="{
+                  width: '780px',
+                  height: '78px',
+                  border: '2px solid #16414F',
+                  borderRadius: '48px',
+                }"
+                :keyboardMarginTop="'90px'"
+                :placeholder="'請輸入遊戲ID'"
+                :defaultLan="'zh'"
+                :noLan="[]"
+                :closeKeyboard="closeIdKeyboard"
+                @value="emitsGetIdInput"
+              />
+            </div>
+        </li>
+      </ul>
+      <div class="consent-form">
+        <button class="consent-text" type="button" @click="clickConsentAgree">
+          <div class="radio" :style="{ backgroundColor: isConsentFormAgree?'#67D5D9':'#FFFFFF'}">
+            <img :src="iconTick" alt="" v-if="isConsentFormAgree">
+          </div>
+          我同意
+        </button>
+        <button class="consent-btn" type="button" @click="clickShowConsent">個人資料提供同意書</button>
       </div>
+      <button class="main-btn success-btn" type="button" @click="clickCheckRank">
+        <img :src="iconRank" alt="">
+        <div>查看排名</div>
+      </button>
     </div>
     <img class="cloud1" :src="cloud1" alt="" />
     <img class="cloud2" :src="cloud2" alt="" />
@@ -44,6 +182,13 @@ function clickHome() {
   </div>
 </template>
 <style lang="scss" scoped>
+.dialog-wrapper {
+  position: absolute;
+  z-index: 9999;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
 .send-email {
   width: 100%;
   height: 100vh;
@@ -61,7 +206,6 @@ function clickHome() {
     z-index: 10;
     width: 780px;
     min-height: 1127px;
-    border: 2px solid black;
     .header {
       display: flex;
       flex-direction: column;
@@ -83,38 +227,106 @@ function clickHome() {
         font-size: 80px;
         letter-spacing: 6.4px;
       }
+      .content {
+        position: relative;
+        z-index: 1;
+        width: 476px;
+        height: 222px;
+        border-radius: 40px;
+        box-shadow: 8px 8px 4px 0px #ffffffcc inset,
+          16px 16px 20px 0px #00000066, -8px -8px 4px 0px #6493a7 inset;
+        background-color: #8db8c6;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 80px;
+        .content-wrapper {
+          width: calc(100% - 64px);
+          height: calc(100% - 64px);
+          border-radius: 20px;
+          background-color: #6c99a8;
+          background-image: url(../assets/bgBrick.png);
+          box-shadow: 8px 8px 4px 0px #6493a8 inset,
+            -8px -8px 4px 0px #ffffffcc inset;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          font-family: GenSenRounded;
+          font-weight: 700;
+          font-size: 64px;
+          letter-spacing: 5.12px;
+          color: #ffffff;
+        }
+      }
     }
-    .content {
-      position: relative;
-      z-index: 1;
-      width: 476px;
-      height: 222px;
-      border-radius: 40px;
-      box-shadow: 8px 8px 4px 0px #ffffffcc inset, 16px 16px 20px 0px #00000066,
-        -8px -8px 4px 0px #6493a7 inset;
-      background-color: #8db8c6;
+    .email-wrapper {
+      width: 100%;
+      min-height: 357px;
+      .input-key {
+        font-family: GenSenRounded;
+        font-weight: 700;
+        font-size: 36px;
+        letter-spacing: 3.6px;
+        color: #ffffff;
+        margin-top: 48px;
+      }
+      .keyboard-wrapper {
+        display: flex;
+        justify-content: center;
+        margin-top: 32px;
+        border-radius: 48px;
+        background-color: #FFFFFF;
+      }
+    }
+    .consent-form {
       display: flex;
       justify-content: center;
       align-items: center;
       margin-top: 80px;
-      .content-wrapper {
-        width:  calc(100% - 64px);
-        height: calc(100% - 64px);
-        border-radius: 20px;
-        background-color: #6c99a8;
-        background-image: url(../assets/bgBrick.png);
-        box-shadow: 8px 8px 4px 0px #6493a8 inset,
-          -8px -8px 4px 0px #ffffffcc inset;
+      .consent-text {
         display: flex;
-        flex-direction: column;
-        justify-content: center;
         align-items: center;
         font-family: GenSenRounded;
-        font-weight: 700;
-        font-size: 64px;
-        letter-spacing: 5.12px;
+        font-weight: 500;
+        font-size: 36px;
         color: #FFFFFF;
+        .radio {
+          width: 22px;
+          height: 22px;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          border: 2.5px solid #333333;
+          // background-color: #FFFFFF;
+          box-sizing: border-box;
+          margin-right: 12px;
+        }
       }
+      .consent-btn {
+        font-family: GenSenRounded;
+        font-weight: 500;
+        font-size: 36px;
+        color: #FFFF00;
+        text-decoration: underline;
+        padding: 0;
+      }
+    }
+    .main-btn {
+      width: 500px;
+      height: 112px;
+      border-radius: 91px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: GenSenRounded;
+      font-weight: 700;
+      font-size: 64px;
+      letter-spacing: 19.2px;
+      color: #FFFFFF;
+      margin-right: auto;
+      margin-left: auto;
+      margin-top: 80px;
     }
   }
   .cloud1,
