@@ -34,7 +34,7 @@ function clickHome() {
         </div>
       </div>
       <div class="email-wrapper">
-
+        
       </div>
     </div>
     <img class="cloud1" :src="cloud1" alt="" />
