@@ -391,7 +391,12 @@ function clickLeave() {
 }
 
 function clickGoRankList() {
-  router.push("/RankList");
+  router.push({
+    path: "/SendEmail",
+    query: {
+      score: count.value
+    }
+  });
 }
 
 onMounted(() => {
