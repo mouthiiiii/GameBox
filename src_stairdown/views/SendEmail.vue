@@ -17,7 +17,6 @@ const route = useRoute();
 const router = useRouter();
 
 const optionList = ["@gmail.com", "@yahoo.com.tw"];
-const toggleConsent = ref(false); // 同意書彈窗開關
 const btnActive = ref(false)
 const closePrefixKeyboard = ref(false);
 const closeSuffixKeyboard = ref(false);
@@ -170,7 +169,9 @@ function clickCheckRank () {
         </button>
         <button class="consent-btn" type="button" @click="clickShowConsent">個人資料提供同意書</button>
       </div>
-      <button class="main-btn success-btn" type="button" @click="clickCheckRank">
+      <button class="main-btn success-btn" :style="{
+        opacity: customEmail.length && isConsentFormAgree?'1':'0.5'
+      }" :disabled="!customEmail.length && isConsentFormAgree" type="button" @click="clickCheckRank">
         <img :src="iconRank" alt="">
         <div>查看排名</div>
       </button>
