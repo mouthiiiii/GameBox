@@ -3,19 +3,27 @@ import { ref } from "vue";
 import { useRouter } from "vue-router";
 import SVGTrophy from "../assets/SVGTrophy.vue";
 import iconHome from "../assets/icon/home.svg";
-import iconGift from "../assets/icon/gift.svg"
+import iconGift from "../assets/icon/gift.svg";
 import ribbons from "../assets/ribbons.png";
 import { onMounted } from "vue";
 
 const router = useRouter();
 
-const allRank = ref([{ name: '', score: 0},{ name: '', score: 0},{ name: '', score: 0},]);
+const allRank = ref([
+  { name: "", score: 0 },
+  { name: "", score: 0 },
+  { name: "", score: 0 },
+]);
 
-const cardAnimationOpening = ref(false)
+const cardAnimationOpening = ref(false);
 const normalList = ref([]);
 
 function clickHome() {
   router.push("/");
+}
+
+function clickShare() {
+  router.push("/Share")
 }
 
 onMounted(() => {
@@ -25,14 +33,17 @@ onMounted(() => {
       score: 65502,
     },
   ];
-  while(allRank.value.length < 3) {
-    allRank.value = [...allRank.value, {
-      name: '',
-      score: 0,
-    }]
+  while (allRank.value.length < 3) {
+    allRank.value = [
+      ...allRank.value,
+      {
+        name: "",
+        score: 0,
+      },
+    ];
   }
-  console.log(allRank.value)
-  normalList.value = allRank.value.slice(3)
+  console.log(allRank.value);
+  normalList.value = allRank.value.slice(3);
   for (let i = 0; i <= 9 - allRank.value.length; i++) {
     normalList.value = [
       ...normalList.value,
@@ -43,8 +54,7 @@ onMounted(() => {
     ];
   }
   setTimeout(() => {
-    cardAnimationOpening.value = true
-    
+    cardAnimationOpening.value = true;
   }, 550);
 });
 </script>
@@ -59,10 +69,18 @@ onMounted(() => {
       <div class="title">排行榜</div>
       <ul class="honor-wrapper">
         <li class="honor-items">
-          <div class="card" :style="{ opacity: cardAnimationOpening?'1':'0' }">
+          <div
+            class="card"
+            :style="{ opacity: cardAnimationOpening ? '1' : '0' }"
+          >
             <SVGTrophy color="#CBCCD0" />
-            <div class="honor-name" :style="{ color: allRank[1].name?'#16414F':'#ACD2DF'}">{{ allRank[1].name || '尚無人上榜' }}</div>
-            <div class="honor-score">{{ allRank[1].score || '-' }}</div>
+            <div
+              class="honor-name"
+              :style="{ color: allRank[1].name ? '#16414F' : '#ACD2DF' }"
+            >
+              {{ allRank[1].name || "尚無人上榜" }}
+            </div>
+            <div class="honor-score">{{ allRank[1].score || "-" }}</div>
           </div>
           <div class="stage no2">
             <div class="platform"></div>
@@ -70,10 +88,18 @@ onMounted(() => {
           </div>
         </li>
         <li class="honor-items">
-          <div class="card" :style="{ opacity: cardAnimationOpening?'1':'0' }">
+          <div
+            class="card"
+            :style="{ opacity: cardAnimationOpening ? '1' : '0' }"
+          >
             <SVGTrophy color="#F9C710" />
-            <div class="honor-name" :style="{ color: allRank[0].name?'#16414F':'#ACD2DF'}">{{ allRank[0].name || '尚無人上榜' }}</div>
-            <div class="honor-score">{{ allRank[0].score || '-' }}</div>
+            <div
+              class="honor-name"
+              :style="{ color: allRank[0].name ? '#16414F' : '#ACD2DF' }"
+            >
+              {{ allRank[0].name || "尚無人上榜" }}
+            </div>
+            <div class="honor-score">{{ allRank[0].score || "-" }}</div>
           </div>
           <div class="stage no1">
             <div class="platform"></div>
@@ -81,10 +107,18 @@ onMounted(() => {
           </div>
         </li>
         <li class="honor-items">
-          <div class="card" :style="{ opacity: cardAnimationOpening?'1':'0' }">
+          <div
+            class="card"
+            :style="{ opacity: cardAnimationOpening ? '1' : '0' }"
+          >
             <SVGTrophy color="#F89F1D" />
-            <div class="honor-name" :style="{ color: allRank[2].name?'#16414F':'#ACD2DF'}">{{ allRank[1].name || '尚無人上榜' }}</div>
-            <div class="honor-score">{{ allRank[2].score || '-' }}</div>
+            <div
+              class="honor-name"
+              :style="{ color: allRank[2].name ? '#16414F' : '#ACD2DF' }"
+            >
+              {{ allRank[1].name || "尚無人上榜" }}
+            </div>
+            <div class="honor-score">{{ allRank[2].score || "-" }}</div>
           </div>
           <div class="stage no3">
             <div class="platform"></div>
@@ -93,20 +127,29 @@ onMounted(() => {
         </li>
       </ul>
       <ul class="list">
-        <li class="list-item" :style="{ animationDelay: `${0.85 + index*0.1}s`}" v-for="(list, index) in normalList">
+        <li
+          class="list-item"
+          :style="{ animationDelay: `${0.85 + index * 0.1}s` }"
+          v-for="(list, index) in normalList"
+        >
           <div class="item-rank">{{ index + 4 }}</div>
-          <div class="item-name" :style="{ color: list.name?'#16414f':'#ACD2DF'}">{{ list.name || '尚無人上榜' }}</div>
-          <div class="item-score">{{ list.score || '-' }}</div>
+          <div
+            class="item-name"
+            :style="{ color: list.name ? '#16414f' : '#ACD2DF' }"
+          >
+            {{ list.name || "尚無人上榜" }}
+          </div>
+          <div class="item-score">{{ list.score || "-" }}</div>
         </li>
         <li class="player-item">
-          <div class="player-rank">{{ '99' }}</div>
-          <div class="player-name">{{ '測試名字' }}</div>
-          <div class="player-score">{{ '00000' }}</div>
+          <div class="player-rank">{{ "99" }}</div>
+          <div class="player-name">{{ "測試名字" }}</div>
+          <div class="player-score">{{ "00000" }}</div>
         </li>
       </ul>
       <div class="footer">
-        <button class="warn-btn" type="button">
-          <img :src="iconGift" alt="">
+        <button class="warn-btn" type="button" @click="clickShare">
+          <img :src="iconGift" alt="" />
           <div>拿好禮</div>
         </button>
       </div>
@@ -131,6 +174,7 @@ onMounted(() => {
   }
   .btn-home {
     position: absolute;
+    z-index: 9999;
     top: 24px;
     left: 24px;
   }
@@ -138,35 +182,33 @@ onMounted(() => {
     position: absolute;
     &.ribbons-l {
       rotate: -2.99deg;
-      left: -36%;
       animation: leftIn 1s forwards linear;
-      @keyframes leftIn {
-        0% {
-          left: -100%;
-        }
-        80% {
-          left: -35%;
-        }
-        100% {
-          left: -36%;
-        }
-      }
     }
     &.ribbons-r {
       rotate: 2.99deg;
       transform: scaleX(-1);
-      right: -36%;
       animation: rightIn 1s forwards linear;
-      @keyframes rightIn {
-        0% {
-          right: -100%;
-        }
-        80% {
-          right: -35%;
-        }
-        100% {
-          right: -36%;
-        }
+    }
+    @keyframes rightIn {
+      0% {
+        right: -100%;
+      }
+      80% {
+        right: -34%;
+      }
+      100% {
+        right: -36%;
+      }
+    }
+    @keyframes leftIn {
+      0% {
+        left: -100%;
+      }
+      80% {
+        left: -34%;
+      }
+      100% {
+        left: -36%;
       }
     }
   }
@@ -226,9 +268,11 @@ onMounted(() => {
           transition: opacity 0.3s;
           animation: animationFloat 5s infinite linear;
           @keyframes animationFloat {
-            0%, 100% {
+            0%,
+            100% {
               transform: translateY(0);
-            } 50% {
+            }
+            50% {
               transform: translateY(-15px);
             }
           }
@@ -247,7 +291,7 @@ onMounted(() => {
             font-weight: 700;
             font-size: 48px;
             letter-spacing: 4.8px;
-            color: #FFA323;
+            color: #ffa323;
             margin-top: 20px;
           }
         }
@@ -282,7 +326,8 @@ onMounted(() => {
               @keyframes animationGrowNo1 {
                 0% {
                   height: 4px;
-                } 100% {
+                }
+                100% {
                   height: 94px;
                 }
               }
@@ -293,7 +338,12 @@ onMounted(() => {
               position: relative;
               z-index: -1;
               width: calc(100% + 40px);
-              clip-path: polygon(40px 0, 100% 0, calc(100% - 40px) 100%, 0 100%);
+              clip-path: polygon(
+                40px 0,
+                100% 0,
+                calc(100% - 40px) 100%,
+                0 100%
+              );
             }
             .support {
               padding-top: 20px;
@@ -301,7 +351,8 @@ onMounted(() => {
               @keyframes animationGrowNo2 {
                 0% {
                   height: 4px;
-                } 100% {
+                }
+                100% {
                   height: 54px;
                 }
               }
@@ -313,7 +364,12 @@ onMounted(() => {
               z-index: -1;
               width: calc(100% + 40px);
               margin-left: -40px;
-              clip-path: polygon(0 0, calc(100% - 40px) 0, 100% 100%, 40px 100%);
+              clip-path: polygon(
+                0 0,
+                calc(100% - 40px) 0,
+                100% 100%,
+                40px 100%
+              );
             }
             .support {
               align-items: center;
@@ -321,7 +377,8 @@ onMounted(() => {
               @keyframes animationGrowNo3 {
                 0% {
                   height: 4px;
-                } 100% {
+                }
+                100% {
                   height: 64px;
                 }
               }
@@ -356,12 +413,13 @@ onMounted(() => {
         justify-content: center;
         align-items: center;
         transform: translateX(-150%);
-        animation: leftIn 0.5s forwards;
-        @keyframes leftIn {
+        animation: rankLeftIn 0.5s forwards;
+        @keyframes rankLeftIn {
           0% {
             transform: translateX(-150%);
-          } 100% {
-            transform: translateX(0)
+          }
+          100% {
+            transform: translateX(0);
           }
         }
         &:not(:last-of-type) {
@@ -402,8 +460,8 @@ onMounted(() => {
         height: 96px;
         padding-left: 70px;
         padding-right: 70px;
-        background-color: #01D9D8;
-        border-top: 2px solid #16414F;
+        background-color: #01d9d8;
+        border-top: 2px solid #16414f;
         box-sizing: border-box;
         display: flex;
         justify-content: center;
@@ -419,12 +477,12 @@ onMounted(() => {
             -2px 2px 0 #16414f, 2px 2px 0 #16414f;
         }
         .player-name {
-            width: calc(90% - 250px);
-            font-family: GenSenRounded;
-            font-weight: 500;
-            font-size: 32px;
-            letter-spacing: 3.2px;
-            color: #16414F;
+          width: calc(90% - 250px);
+          font-family: GenSenRounded;
+          font-weight: 500;
+          font-size: 32px;
+          letter-spacing: 3.2px;
+          color: #16414f;
         }
         .player-score {
           display: flex;
@@ -433,7 +491,7 @@ onMounted(() => {
           font-family: GenSenRounded;
           font-weight: 700;
           font-size: 48px;
-          color: #FFFFFF;
+          color: #ffffff;
           letter-spacing: 4.8px;
         }
       }
@@ -450,7 +508,7 @@ onMounted(() => {
         font-family: GenSenRounded;
         font-weight: 700;
         font-size: 64px;
-        color: #FFFFFF;
+        color: #ffffff;
         letter-spacing: 19.2px;
         img {
           margin-right: 20px;
