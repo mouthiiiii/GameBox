@@ -12,6 +12,7 @@ import pause from "../assets/pause.svg";
 import play from "../assets/play.svg";
 import hpSlot from "../assets/hp-slot.png";
 import hpFill from "../assets/hp-fill.svg";
+import arrow from "../assets/arrow.svg";
 
 import bgBottom from "../assets/stairsDown/material/background_bottom.png";
 import cloud1 from "../assets/stairsDown/material/cloud1.png";
@@ -51,6 +52,9 @@ const isPreparating = ref(false); // 正在準備的倒數中
 
 const amountLife = 5; // 總血量
 const activeLife = ref(5); // 當前血量
+
+const btnRightActive = ref(false)
+const btnLeftActive = ref(false)
 
 const formattedCount = computed(() => {
   return count.value.toString().padStart(5, "0");
@@ -127,18 +131,17 @@ function createStairs() {
       isOverlapping = false;
       newStair = {
         x: Math.random() * (gameCanvas.value.width - stairWidth),
-        y: i * stairGap,
+        y: Math.random() * (gameCanvas.value.height - stairHeight),
         width: 240,
         height: 40,
       };
 
       // 檢查與所有已生成階梯的重疊
       for (const stair of stairs) {
+        const xDistance = Math.abs(newStair.x - stair.x);
+        const yDistance = Math.abs(newStair.y - stair.y);
         if (
-          newStair.x < stair.x + stair.width &&
-          newStair.x + newStair.width > stair.x &&
-          newStair.y < stair.y + stair.height &&
-          newStair.y + newStair.height > stair.y
+          xDistance < stairWidth + 40 && yDistance < stairHeight + 40
         ) {
           isOverlapping = true; // 發生重疊
           break;
@@ -316,6 +319,7 @@ function handleKeyup(event) {
 function roleGoLeft() {
   clearInterval(roleGoRightAnimation);
   roleGoRightAnimation = null;
+  btnLeftActive.value = true
   player.speedX = -5;
   playerImage.src = chamLeft1;
   roleGoLeftAnimation = setInterval(() => {
@@ -330,6 +334,7 @@ function roleGoLeft() {
 function roleGoRight() {
   clearInterval(roleGoLeftAnimation);
   roleGoLeftAnimation = null;
+  btnRightActive.value = true;
   player.speedX = 5;
   playerImage.src = chamRight1;
   roleGoRightAnimation = setInterval(() => {
@@ -347,6 +352,8 @@ function roleStop() {
   clearInterval(roleGoRightAnimation);
   roleGoLeftAnimation = null;
   roleGoRightAnimation = null;
+  btnRightActive.value = false
+  btnLeftActive.value = false
   playerImage.src = chamNormal;
 }
 
@@ -429,7 +436,6 @@ watch(
   gameStatus,
   (newValue) => {
     if (newValue) {
-      console.log(newValue);
       preparation.value = 3;
       isPreparating.value = true;
       preparationFn = setInterval(() => {
@@ -580,14 +586,22 @@ watch(
         @touchstart="roleGoLeft"
         @touchend="roleStop"
         @contextmenu.prevent
-      ></button>
+      >
+        <div class="keyboard-btn left" :style="{ background: btnLeftActive?'#02EAE4':'linear-gradient(180deg, #02EAE4 0%, #00EBE5 25.5%, #00D9D8 25.51%, #01D9D8 64.5%, #00C9C1 64.51%, #00C9C1 92.5%)'}">
+          <img :src="arrow" alt="">
+        </div>
+      </button>
       <button
         class="control"
         type="button"
         @touchstart="roleGoRight"
         @touchend="roleStop"
         @contextmenu.prevent
-      ></button>
+      >
+        <div class="keyboard-btn right" :style="{ background: btnRightActive?'#02EAE4':'linear-gradient(180deg, #02EAE4 0%, #00EBE5 25.5%, #00D9D8 25.51%, #01D9D8 64.5%, #00C9C1 64.51%, #00C9C1 92.5%)'}">
+          <img :src="arrow" alt="">
+        </div>
+      </button>
     </div>
     <canvas ref="gameCanvas" width="1080" height="1720"></canvas>
   </div>
@@ -843,5 +857,33 @@ canvas {
   background-color: white;
   border: none;
   cursor: pointer;
+  .keyboard-btn {
+    position: absolute;
+    bottom: 127px;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    border: 2px solid #048298;
+    // background: linear-gradient(180deg, #02EAE4 0%, #00EBE5 25.5%, #00D9D8 25.51%, #01D9D8 64.5%, #00C9C1 64.51%, #00C9C1 92.5%);
+    box-shadow: 4.8px 9.6px 9.6px 0px #00000040, 0px 12px 0px 0px #048298, 0px -8px 0px 0px #FFFFFF inset;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    &:active {
+      // background: #02EAE4;
+    }
+    img {
+      margin-bottom: 9.6px;
+    }
+    &.left {
+      left: 37px;
+    }
+    &.right {
+      right: 37px;
+      img {
+        transform: scaleX(-1);
+      }
+    }
+  }
 }
 </style>
