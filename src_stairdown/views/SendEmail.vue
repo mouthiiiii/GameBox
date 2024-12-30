@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, watch, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import DialogConsent from "../components/DialogConsent.vue";
@@ -23,12 +23,17 @@ const closeSuffixKeyboard = ref(false);
 const closeIdKeyboard = ref(false)
 const customEmail = ref('');
 const emailSuffix = ref(optionList[0]);
+const idBtnReadonly = ref(true)
 const id = ref('');
 const isConsentFormAgree = ref(false)
 
 const formattedCount = computed(() => {
   return route.query.score.toString().padStart(5, "0");
 });
+
+function mockAPICheckEmail (email, suffix) {
+  idBtnReadonly.value = !(email === 'mouth' && suffix === '@gmail.com')
+}
 
 function emitsGetPrefixInput(e) {
   customEmail.value = e
@@ -57,8 +62,14 @@ function clickSuffixKeyboard() {
 }
 
 function clickIdKeyboard() {
-  closeSuffixKeyboard.value = !closeSuffixKeyboard.value
-  closePrefixKeyboard.value = !closePrefixKeyboard.value
+  if(!idBtnReadonly.value) {
+    closeSuffixKeyboard.value = !closeSuffixKeyboard.value
+    closePrefixKeyboard.value = !closePrefixKeyboard.value
+  }
+}
+
+function clickCheckEmail() {
+  mockAPICheckEmail(customEmail.value, emailSuffix.value)
 }
 
 function clickConsentAgree() {
@@ -76,6 +87,16 @@ function clickHome() {
 function clickCheckRank () {
   router.push("/RankList")
 }
+
+// watch(closePrefixKeyboard, (newValue) => {
+//   console.log('keyboard close', newValue)
+// })
+// watch(closeSuffixKeyboard, (newValue) => {
+//   console.log('keyboard closeSuffixKeyboard', newValue)
+// })
+// watch(closeIdKeyboard, (newValue) => {
+//   console.log('keyboard closeIdKeyboard', newValue)
+// })
 </script>
 <template>
   <div class="dialog-wrapper" v-if="btnActive">
@@ -99,15 +120,14 @@ function clickCheckRank () {
       </div>
       <ul class="email-wrapper">
         <li>
-          <div class="input-key">Email</div>
+          <div class="input-key">Email(僅能綁定一組玩家名稱)</div>
           <div class="keyboard-wrapper">
             <div @click="clickPrefixKeyboard">
               <Keyboard
                 :inputStyle="{
-                  width: '390px',
-                  height: '78px',
-                  border: '2px solid #16414F',
-                  borderRight: 'none',
+                  width: '328px',
+                  height: '96px',
+                  border: 'none',
                   borderRadius: '48px 0 0 48px',
                   fontSize: '36px',
                 }"
@@ -122,11 +142,10 @@ function clickCheckRank () {
             <div @click="clickSuffixKeyboard">
               <Keyboard
                 :inputStyle="{
-                  width: '390px',
-                  height: '78px',
-                  border: '2px solid #16414F',
-                  borderLeft: 'none',
-                  borderRadius: '0 48px 48px 0',
+                  width: '328px',
+                  height: '96px',
+                  border: 'none',
+                  borderRadius: '0 0 0 0',
                   marginLeft: '-1px'
                 }"
                 :keyboardMarginTop="'14px'"
@@ -138,16 +157,17 @@ function clickCheckRank () {
                 @value="emitsGetSuffixInput"
               />
             </div>
+            <button class="confirm-wrapper" type="button" @click="clickCheckEmail">送出</button>
           </div>
         </li>
         <li>
-          <div class="input-key">ID (每個 Email 只能綁定一個 ID)</div>
-          <div class="keyboard-wrapper" @click="clickIdKeyboard">
+          <div class="input-key">玩家名稱</div>
+          <div class="keyboard-wrapper" @click="clickIdKeyboard" :style="{ opacity: idBtnReadonly?'0.2':'1'}">
               <Keyboard
                 :inputStyle="{
                   width: '780px',
-                  height: '78px',
-                  border: '2px solid #16414F',
+                  height: '96px',
+                  border: 'none',
                   borderRadius: '48px',
                 }"
                 :keyboardMarginTop="'90px'"
@@ -155,6 +175,8 @@ function clickCheckRank () {
                 :defaultLan="'zh'"
                 :noLan="[]"
                 :closeKeyboard="closeIdKeyboard"
+                :readonly="idBtnReadonly"
+                :textLimit="10"
                 @value="emitsGetIdInput"
               />
             </div>
@@ -170,8 +192,8 @@ function clickCheckRank () {
         <button class="consent-btn" type="button" @click="clickShowConsent">個人資料提供同意書</button>
       </div>
       <button class="main-btn success-btn" :style="{
-        opacity: customEmail.length && isConsentFormAgree?'1':'0.5'
-      }" :disabled="!customEmail.length && isConsentFormAgree" type="button" @click="clickCheckRank">
+        opacity: customEmail.length && isConsentFormAgree && id?'1':'0.5'
+      }" :disabled="!customEmail.length && isConsentFormAgree && id" type="button" @click="clickCheckRank">
         <img :src="iconRank" alt="">
         <div>查看排名</div>
       </button>
@@ -274,10 +296,28 @@ function clickCheckRank () {
       }
       .keyboard-wrapper {
         display: flex;
-        justify-content: center;
+        justify-content: start;
         margin-top: 32px;
+        border: 2px solid black;
         border-radius: 48px;
         background-color: #FFFFFF;
+        .confirm-wrapper {
+          position: absolute;
+          right: 2px;
+          width: 124px;
+          height: 96px;
+          border-left: 2px solid #16414F;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          background-color: #00D9D8;
+          border-radius: 0 48px 48px 0;
+            font-family: GenSenRounded;
+            font-weight: 500;
+            font-size: 36px;
+            letter-spacing: 3.6px;
+            color: #FFFFFF;
+        }
       }
     }
     .consent-form {

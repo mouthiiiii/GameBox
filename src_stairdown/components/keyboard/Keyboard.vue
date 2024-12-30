@@ -19,6 +19,8 @@ const props = defineProps({
   defaultResultList: Array,
   keyboardMarginTop: String,
   noLan: Array,
+  readonly: Boolean,
+  textLimit: Number,
 });
 
 const emits = defineEmits(["enter", "value", "closeKeyboard"]);
@@ -156,7 +158,9 @@ const pinyinRule = (input, zh) => {
 };
 
 function clickInput() {
-  isTyping.value = true;
+  if(!props.readonly) {
+    isTyping.value = true;
+  }
 }
 
 function clickCloseKeyboard() {
@@ -185,6 +189,7 @@ function clickChangePage(e) {
 }
 
 function clickKeyboard(e) {
+  if(props.textLimit && outputFinish.value.length >= 10) return
   if (activeLanguage.value === "zh") {
     outputUnfinish.value = pinyinRule(e, outputUnfinish.value);
     result.value = pinyinResultData(outputUnfinish.value);
@@ -192,7 +197,6 @@ function clickKeyboard(e) {
       activeStartIndex.value,
       activeStartIndex.value + 11
     );
-    // console.log(pinyinResultData(outputUnfinish.value));
   } else {
     if (textCase.value === "upper") {
       outputFinish.value += e === "space" ? " " : e.toUpperCase();
@@ -318,6 +322,7 @@ onMounted(() => {
       >
     </div>
   </div>
+  <div class="text-limit" :style="{ height: inputStyle.height}" v-if="textLimit">{{ outputFinish.length + '/' + textLimit }}</div>
   <button class="search" type="button" @click="clickEnter" v-if="sideTool && !isTyping">
     <img :src="searchIcon" alt="" />
   </button>
@@ -582,6 +587,17 @@ onMounted(() => {
     }
   }
   
+}
+.text-limit {
+  position: absolute;
+  right: 32px;
+  font-family: GenSenRounded;
+  font-weight: 500;
+  font-size: 36px;
+  letter-spacing: 3.6px;
+  color: #16414F;
+  display: flex;
+  align-items: center;
 }
 .search {
   position: absolute;
