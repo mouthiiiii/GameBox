@@ -35,11 +35,11 @@ let preparationBackFn = null;
 const router = useRouter();
 
 const illustrateList = [
-    "1.點擊螢幕左右側控制人物移動",
-    "2.躲避尖刺",
-    "3.不要往下墜",
-    "4.下越多層活越久得分越高"
-]
+  "1.點擊螢幕左右側控制人物移動",
+  "2.躲避尖刺",
+  "3.不要往下墜",
+  "4.下越多層活越久得分越高",
+];
 
 const count = ref(0);
 
@@ -53,8 +53,8 @@ const isPreparating = ref(false); // 正在準備的倒數中
 const amountLife = 5; // 總血量
 const activeLife = ref(5); // 當前血量
 
-const btnRightActive = ref(false)
-const btnLeftActive = ref(false)
+const btnRightActive = ref(false);
+const btnLeftActive = ref(false);
 
 const formattedCount = computed(() => {
   return count.value.toString().padStart(5, "0");
@@ -112,10 +112,32 @@ let stairs = [],
   spikeStairs = [];
 const stairWidth = 240;
 const stairHeight = 40;
-const stairGap = 240;
-const stairSpeed = 2; // 樓梯向上移動的速度
+const stairGap = 50;
+const stairSpeed = ref(2); // 樓梯向上移動的速度
+const stairAmount = 7; // 梯子總數
+
+function loadImage(image) {
+  return new Promise((resolve, reject) => {
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("Image failed to load"));
+  });
+}
+
+function loadAllImages() {
+  return Promise.all([
+    loadImage(backgroundImage),
+    loadImage(cloudImage1),
+    loadImage(cloudImage2),
+    loadImage(cloudImage3),
+    loadImage(playerImage),
+    loadImage(stairImage),
+    loadImage(spikeStairsImage),
+    loadImage(spikeTopImage)
+  ]);
+}
 
 function createStairs() {
+  console.log("Creating stairs...");
   stairs = [];
   stairs.push({
     x: 420, // 固定的 X 座標
@@ -123,7 +145,7 @@ function createStairs() {
     width: 240, // 階梯寬度
     height: 40, // 階梯高度
   });
-  for (let i = 1; i < 8; i++) {
+  for (let i = 1; i < stairAmount; i++) {
     let newStair;
     let isOverlapping;
 
@@ -140,9 +162,7 @@ function createStairs() {
       for (const stair of stairs) {
         const xDistance = Math.abs(newStair.x - stair.x);
         const yDistance = Math.abs(newStair.y - stair.y);
-        if (
-          xDistance < stairWidth + 40 && yDistance < stairHeight + 40
-        ) {
+        if (xDistance < stairWidth + 240 && yDistance < stairHeight + 50) {
           isOverlapping = true; // 發生重疊
           break;
         }
@@ -157,7 +177,6 @@ function drawBackground(ctx) {
   const bgHeight = 500; // 假設設定背景圖片的高度為 500px
   const bgX = 0;
   const bgY = gameCanvas.value.height - bgHeight; // 放置在畫布底部
-
   if (backgroundImage.complete) {
     ctx.drawImage(backgroundImage, bgX, bgY, bgWidth, bgHeight);
   }
@@ -217,7 +236,7 @@ function handleCollision() {
 
     if (isAboveStair && isOnStairHorizontally && player.y > 90) {
       player.y = stair.y - player.height; // 把角色放在樓梯上
-      player.speedY = stairSpeed; // 讓角色跟隨樓梯速度移動
+      player.speedY = stairSpeed.value; // 讓角色跟隨樓梯速度移動
       player.onGround = true;
     }
   });
@@ -253,7 +272,7 @@ function update() {
 
   // 更新樓梯位置
   stairs.forEach((stair) => {
-    stair.y -= stairSpeed;
+    stair.y -= stairSpeed.value;
     if (stair.y < -stairHeight) {
       stair.y = gameCanvas.value.height;
       stair.x = Math.random() * (gameCanvas.value.width - stairWidth);
@@ -319,7 +338,7 @@ function handleKeyup(event) {
 function roleGoLeft() {
   clearInterval(roleGoRightAnimation);
   roleGoRightAnimation = null;
-  btnLeftActive.value = true
+  btnLeftActive.value = true;
   player.speedX = -5;
   playerImage.src = chamLeft1;
   roleGoLeftAnimation = setInterval(() => {
@@ -352,8 +371,8 @@ function roleStop() {
   clearInterval(roleGoRightAnimation);
   roleGoLeftAnimation = null;
   roleGoRightAnimation = null;
-  btnRightActive.value = false
-  btnLeftActive.value = false
+  btnRightActive.value = false;
+  btnLeftActive.value = false;
   playerImage.src = chamNormal;
 }
 
@@ -376,8 +395,8 @@ function clickChangeGameStatus() {
 
 function clickContinue() {
   gameStatus.value = true;
-  if(illustrateAction.value) {
-    illustrateAction.value = false
+  if (illustrateAction.value) {
+    illustrateAction.value = false;
   }
 }
 
@@ -390,7 +409,7 @@ function clickIllustrate() {
 }
 
 function clickCloseIllustrate() {
-  illustrateAction.value = false
+  illustrateAction.value = false;
 }
 
 function clickLeave() {
@@ -401,31 +420,36 @@ function clickGoRankList() {
   router.push({
     path: "/SendEmail",
     query: {
-      score: count.value
-    }
+      score: count.value,
+    },
   });
 }
 
 onMounted(() => {
-  const canvas = gameCanvas.value;
-  canvas.width = 1080;
-  canvas.height = 1720;
-
-  createStairs();
-  // 更新角色位置
-  player.x += player.speedX;
-  player.y += player.speedY;
-  const ctx = gameCanvas.value.getContext("2d");
-  ctx.clearRect(0, 0, gameCanvas.value.width, gameCanvas.value.height);
-  drawBackground(ctx);
-  drawStairs(ctx);
-  drawPlayer(ctx);
-  if (spikeTopImage.complete) {
-    ctx.drawImage(spikeTopImage, 0, 0, gameCanvas.value.width, 100);
-  }
-
-  window.addEventListener("keydown", handleKeydown);
-  window.addEventListener("keyup", handleKeyup);
+  loadAllImages()
+  .then(() => {
+    const canvas = gameCanvas.value;
+    console.log(canvas);
+    canvas.width = 1080;
+    canvas.height = 1720;
+  
+    // 更新角色位置
+    player.x += player.speedX;
+    player.y += player.speedY;
+    const ctx = canvas.getContext("2d");
+  
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    createStairs();
+    drawBackground(ctx);
+    drawStairs(ctx);
+    drawPlayer(ctx);
+    if (spikeTopImage.complete) {
+      ctx.drawImage(spikeTopImage, 0, 0, canvas.width, 100);
+    }
+  
+    window.addEventListener("keydown", handleKeydown);
+    window.addEventListener("keyup", handleKeyup);
+  })
 });
 onBeforeUnmount(() => {
   clearInterval(countFn);
@@ -461,6 +485,20 @@ watch(
     immediate: true,
   }
 );
+watch(count, (newValue) => {
+  for (let i = 1; i <= 4; i++) {
+    if (newValue === 30 * i) {
+      stairSpeed.value += 0.5;
+    }
+  }
+  if (stairSpeed.value <= 10) {
+    stairSpeed.value += 0.03;
+  }
+  console.log(stairSpeed.value);
+  // if(newValue === 10 || newValue === 20) {
+  //   stairs.shift()
+  // }
+});
 </script>
 <template>
   <div class="mask" v-if="isGameOver || !gameStatus"></div>
@@ -500,8 +538,13 @@ watch(
     <div class="bookmark" v-if="illustrateAction">
       <button type="button" @click="clickCloseIllustrate">返回</button>
     </div>
-    <ul class="illustrate" :style="{ opacity: illustrateAction?'1': '0'}">
-      <li v-for="illustrate in illustrateList" :style="{ opacity: illustrateAction?'1': '0'}">{{ illustrate }}</li>
+    <ul class="illustrate" :style="{ opacity: illustrateAction ? '1' : '0' }">
+      <li
+        v-for="illustrate in illustrateList"
+        :style="{ opacity: illustrateAction ? '1' : '0' }"
+      >
+        {{ illustrate }}
+      </li>
     </ul>
     <ul class="dialog-wrapper">
       <li
@@ -587,8 +630,15 @@ watch(
         @touchend="roleStop"
         @contextmenu.prevent
       >
-        <div class="keyboard-btn left" :style="{ background: btnLeftActive?'#02EAE4':'linear-gradient(180deg, #02EAE4 0%, #00EBE5 25.5%, #00D9D8 25.51%, #01D9D8 64.5%, #00C9C1 64.51%, #00C9C1 92.5%)'}">
-          <img :src="arrow" alt="">
+        <div
+          class="keyboard-btn left"
+          :style="{
+            background: btnLeftActive
+              ? '#02EAE4'
+              : 'linear-gradient(180deg, #02EAE4 0%, #00EBE5 25.5%, #00D9D8 25.51%, #01D9D8 64.5%, #00C9C1 64.51%, #00C9C1 92.5%)',
+          }"
+        >
+          <img :src="arrow" alt="" />
         </div>
       </button>
       <button
@@ -598,8 +648,15 @@ watch(
         @touchend="roleStop"
         @contextmenu.prevent
       >
-        <div class="keyboard-btn right" :style="{ background: btnRightActive?'#02EAE4':'linear-gradient(180deg, #02EAE4 0%, #00EBE5 25.5%, #00D9D8 25.51%, #01D9D8 64.5%, #00C9C1 64.51%, #00C9C1 92.5%)'}">
-          <img :src="arrow" alt="">
+        <div
+          class="keyboard-btn right"
+          :style="{
+            background: btnRightActive
+              ? '#02EAE4'
+              : 'linear-gradient(180deg, #02EAE4 0%, #00EBE5 25.5%, #00D9D8 25.51%, #01D9D8 64.5%, #00C9C1 64.51%, #00C9C1 92.5%)',
+          }"
+        >
+          <img :src="arrow" alt="" />
         </div>
       </button>
     </div>
@@ -671,45 +728,45 @@ watch(
   left: calc(50% - 400px);
   transition: top 0.3s;
   .bookmark {
-            position: absolute;
-            margin-left: -710px;
-            margin-bottom: -720px;
-            width: 147.5px;
-            height: 104px;
-            background-color: #FF4867;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            border-radius: 0 72px 72px 0;
-            box-shadow: 7px 3px 8px #00000040;
-            &::before {
-                content: "";
-                position: absolute;
-                top: -20px;
-                left: 0;
-                width: 29px;
-                height: 21px;
-                background-color: #C8022B;
-                clip-path: polygon(100% 0, 100% 100%, 0 100%);
-            }
-            button {
-                font-family: GenSenRounded;
-                font-weight: 700;
-                font-size: 40px;
-                letter-spacing: 12px;
-                color: #FFFFFF;
-            }
-        }
+    position: absolute;
+    margin-left: -710px;
+    margin-bottom: -720px;
+    width: 147.5px;
+    height: 104px;
+    background-color: #ff4867;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 0 72px 72px 0;
+    box-shadow: 7px 3px 8px #00000040;
+    &::before {
+      content: "";
+      position: absolute;
+      top: -20px;
+      left: 0;
+      width: 29px;
+      height: 21px;
+      background-color: #c8022b;
+      clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    }
+    button {
+      font-family: GenSenRounded;
+      font-weight: 700;
+      font-size: 40px;
+      letter-spacing: 12px;
+      color: #ffffff;
+    }
+  }
   .illustrate {
     position: absolute;
     margin-top: -250px;
-  
+
     li {
       font-family: GenSenRounded;
       font-weight: 700;
       font-size: 40px;
       letter-spacing: 4px;
-      color: #FFFFFF;
+      color: #ffffff;
       margin-bottom: 42px;
       transition: opacity 0.3s;
       transition-delay: 0.3s;
@@ -723,7 +780,6 @@ watch(
     margin-bottom: 150px;
     .mode_illustrate {
       margin-bottom: -112px !important;
-      
     }
     .btn {
       position: relative;
@@ -865,7 +921,8 @@ canvas {
     border-radius: 50%;
     border: 2px solid #048298;
     // background: linear-gradient(180deg, #02EAE4 0%, #00EBE5 25.5%, #00D9D8 25.51%, #01D9D8 64.5%, #00C9C1 64.51%, #00C9C1 92.5%);
-    box-shadow: 4.8px 9.6px 9.6px 0px #00000040, 0px 12px 0px 0px #048298, 0px -8px 0px 0px #FFFFFF inset;
+    box-shadow: 4.8px 9.6px 9.6px 0px #00000040, 0px 12px 0px 0px #048298,
+      0px -8px 0px 0px #ffffff inset;
     display: flex;
     justify-content: center;
     align-items: center;

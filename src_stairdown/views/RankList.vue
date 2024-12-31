@@ -15,6 +15,12 @@ const allRank = ref([
   { name: "", score: 0 },
 ]);
 
+const playerScore = ref({
+  rank: 100,
+  name: '',
+  score: ''
+})
+
 const cardAnimationOpening = ref(false);
 const normalList = ref([]);
 
@@ -33,6 +39,11 @@ onMounted(() => {
       score: 65502,
     },
   ];
+  playerScore.value = {
+    rank: 99,
+    name: '測試名字',
+    score: '12345'
+  }
   while (allRank.value.length < 3) {
     allRank.value = [
       ...allRank.value,
@@ -141,10 +152,10 @@ onMounted(() => {
           </div>
           <div class="item-score">{{ list.score || "-" }}</div>
         </li>
-        <li class="player-item">
-          <div class="player-rank">{{ "99" }}</div>
-          <div class="player-name">{{ "測試名字" }}</div>
-          <div class="player-score">{{ "00000" }}</div>
+        <li class="player-item" v-if="playerScore.rank > 10">
+          <div class="player-rank">{{ playerScore.rank <= 10 ? playerScore.rank:'-' }}</div>
+          <div class="player-name">{{ playerScore.name }}</div>
+          <div class="player-score">{{ playerScore.score }}</div>
         </li>
       </ul>
       <div class="footer">
