@@ -1,28 +1,66 @@
 <script setup>
-import { ref } from "vue";
-import { useRouter } from "vue-router";
+import { ref, onMounted } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import SVGTrophy from "../assets/SVGTrophy.vue";
 import iconHome from "../assets/icon/home.svg";
 import iconGift from "../assets/icon/gift.svg";
 import ribbons from "../assets/ribbons.png";
-import { onMounted } from "vue";
+import { postGetScoreboard } from "../api/apiApp";
 
+const route = useRoute();
 const router = useRouter();
 
 const allRank = ref([
-  { name: "", score: 0 },
-  { name: "", score: 0 },
-  { name: "", score: 0 },
+  { playerID: "", score: 0 },
+  { playerID: "", score: 0 },
+  { playerID: "", score: 0 },
 ]);
 
 const playerScore = ref({
   rank: 100,
-  name: '',
+  playerID: '',
   score: ''
 })
 
 const cardAnimationOpening = ref(false);
 const normalList = ref([]);
+
+const apiPostGetScoreboard = async (params) => {
+  try {
+    const response = await postGetScoreboard(params)
+    allRank.value = response.data
+    response.data.forEach((e) => {
+      if(e.mark) {
+        playerScore.value = e
+      }
+    })
+    while (allRank.value.length < 3) {
+      allRank.value = [
+        ...allRank.value,
+        {
+          playerID: "",
+          score: 0,
+        },
+      ];
+    }
+    normalList.value = allRank.value.slice(3)
+    if(normalList.value < 7) {
+      for (let i = 0; i <= 9 - allRank.value.length; i++) {
+        normalList.value = [
+          ...normalList.value,
+          {
+            playerID: "",
+            score: 0,
+          },
+        ];
+      }
+    } else {
+      normalList.value = normalList.value.slice(normalList.value.length - 7)
+    }
+  } catch (err) {
+    console.error(err)
+  }
+}
 
 function clickHome() {
   router.push("/");
@@ -33,37 +71,8 @@ function clickShare() {
 }
 
 onMounted(() => {
-  allRank.value = [
-    {
-      name: "我只能永遠讀著對白",
-      score: 65502,
-    },
-  ];
-  playerScore.value = {
-    rank: 99,
-    name: '測試名字',
-    score: '12345'
-  }
-  while (allRank.value.length < 3) {
-    allRank.value = [
-      ...allRank.value,
-      {
-        name: "",
-        score: 0,
-      },
-    ];
-  }
-  console.log(allRank.value);
-  normalList.value = allRank.value.slice(3);
-  for (let i = 0; i <= 9 - allRank.value.length; i++) {
-    normalList.value = [
-      ...normalList.value,
-      {
-        name: "",
-        score: 0,
-      },
-    ];
-  }
+  apiPostGetScoreboard(route.query)
+
   setTimeout(() => {
     cardAnimationOpening.value = true;
   }, 550);
@@ -87,9 +96,9 @@ onMounted(() => {
             <SVGTrophy color="#CBCCD0" />
             <div
               class="honor-name"
-              :style="{ color: allRank[1].name ? '#16414F' : '#ACD2DF' }"
+              :style="{ color: allRank[1].playerID ? '#16414F' : '#ACD2DF' }"
             >
-              {{ allRank[1].name || "尚無人上榜" }}
+              {{ allRank[1].playerID || "尚無人上榜" }}
             </div>
             <div class="honor-score">{{ allRank[1].score || "-" }}</div>
           </div>
@@ -106,9 +115,9 @@ onMounted(() => {
             <SVGTrophy color="#F9C710" />
             <div
               class="honor-name"
-              :style="{ color: allRank[0].name ? '#16414F' : '#ACD2DF' }"
+              :style="{ color: allRank[0].playerID ? '#16414F' : '#ACD2DF' }"
             >
-              {{ allRank[0].name || "尚無人上榜" }}
+              {{ allRank[0].playerID || "尚無人上榜" }}
             </div>
             <div class="honor-score">{{ allRank[0].score || "-" }}</div>
           </div>
@@ -125,9 +134,9 @@ onMounted(() => {
             <SVGTrophy color="#F89F1D" />
             <div
               class="honor-name"
-              :style="{ color: allRank[2].name ? '#16414F' : '#ACD2DF' }"
+              :style="{ color: allRank[2].playerID ? '#16414F' : '#ACD2DF' }"
             >
-              {{ allRank[1].name || "尚無人上榜" }}
+              {{ allRank[1].playerID || "尚無人上榜" }}
             </div>
             <div class="honor-score">{{ allRank[2].score || "-" }}</div>
           </div>
@@ -146,15 +155,15 @@ onMounted(() => {
           <div class="item-rank">{{ index + 4 }}</div>
           <div
             class="item-name"
-            :style="{ color: list.name ? '#16414f' : '#ACD2DF' }"
+            :style="{ color: list.playerID ? '#16414f' : '#ACD2DF' }"
           >
-            {{ list.name || "尚無人上榜" }}
+            {{ list.playerID || "尚無人上榜" }}
           </div>
           <div class="item-score">{{ list.score || "-" }}</div>
         </li>
-        <li class="player-item" v-if="playerScore.rank > 10">
+        <li class="player-item" v-show="playerScore.rank > 10">
           <div class="player-rank">{{ playerScore.rank <= 10 ? playerScore.rank:'-' }}</div>
-          <div class="player-name">{{ playerScore.name }}</div>
+          <div class="player-name">{{ playerScore.playerID }}</div>
           <div class="player-score">{{ playerScore.score }}</div>
         </li>
       </ul>

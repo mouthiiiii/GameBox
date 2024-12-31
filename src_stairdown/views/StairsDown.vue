@@ -113,7 +113,7 @@ let stairs = [],
 const stairWidth = 240;
 const stairHeight = 40;
 const stairGap = 50;
-const stairSpeed = ref(2); // 樓梯向上移動的速度
+const stairSpeed = ref(4); // 樓梯向上移動的速度
 const stairAmount = 7; // 梯子總數
 
 function loadImage(image) {
@@ -493,7 +493,7 @@ watch(count, (newValue) => {
   }
 
   if (stairSpeed.value <= 10) {
-    stairSpeed.value = 2 + 8 * ((1 - Math.exp(-Math.log(9) / 120)) * newValue)
+    stairSpeed.value += 0.03
     console.log(stairSpeed.value)
   }
   // if(newValue === 10 || newValue === 20) {

@@ -15,6 +15,12 @@ import cloud2 from "../assets/stairsDown/material/cloud2.png";
 import cloud3 from "../assets/stairsDown/material/cloud3.png";
 import bgBottom from "../assets/stairsDown/material/background_bottom.png";
 
+import {
+  postUpdatePlayer,
+  postCheckEmail,
+  postCheckPlayerID,
+} from "../api/apiApp";
+
 const route = useRoute();
 const router = useRouter();
 
@@ -30,6 +36,49 @@ const id = ref("");
 const isConsentFormAgree = ref(false);
 const emailChecked = ref(false); // email 已經檢查過?
 const isVerifying = ref(false); // email 驗證中?
+const isIDRepeat = ref(false); // id 是否重複?
+const isLoging = ref(false); // 登入中?
+const loggedInID = ref(""); // 登入過的 ID
+
+const apiPostUpdatePlayer = async () => {
+  try {
+    const response = await postUpdatePlayer({
+      email: customEmail.value + emailSuffix.value,
+      playerID: loggedInID.length > 10 ? id.value : loggedInID.value,
+      score: route.query.score,
+      site: "NO",
+    });
+    console.log(response.data);
+  } catch (err) {
+    console.error(err);
+  }
+};
+
+const apiPostCheckEmail = async (email) => {
+  try {
+    const response = await postCheckEmail({
+      email: email,
+    });
+    loggedInID.value = response.data;
+  } catch (err) {
+    console.error(err);
+  }
+};
+
+const apiPostCheckPlayerID = async (playerID) => {
+  try {
+    const response = await postCheckPlayerID({
+      playerID: playerID,
+    });
+    if (response.data) {
+      apiPostUpdatePlayer();
+    } else {
+      isIDRepeat.value = true;
+    }
+  } catch (err) {
+    console.error(err);
+  }
+};
 
 const formattedCount = computed(() => {
   return route.query.score.toString().padStart(5, "0");
@@ -62,6 +111,7 @@ function clickSuffixKeyboard() {
 }
 
 function clickIdKeyboard() {
+  isIDRepeat.value = false;
   if (!idBtnReadonly.value) {
     closeSuffixKeyboard.value = !closeSuffixKeyboard.value;
     closePrefixKeyboard.value = !closePrefixKeyboard.value;
@@ -82,11 +132,10 @@ function clickHome() {
 
 function clickCheckEmail() {
   isVerifying.value = true;
-  setTimeout(() => {
+  apiPostCheckEmail(customEmail.value + emailSuffix.value).then(() => {
     isVerifying.value = false;
     emailChecked.value = true;
-  }, 3000);
-  console.log(customEmail.value, emailSuffix.value);
+  });
 }
 
 function clickBackToEmailCheck() {
@@ -94,7 +143,34 @@ function clickBackToEmailCheck() {
 }
 
 function clickCheckRank() {
-  router.push("/RankList");
+  isLoging.value = true;
+  if (loggedInID.value.length > 10) {
+    apiPostCheckPlayerID().then(() => {
+      if (isIDRepeat.value) {
+        isLoging.value = false;
+      } else {
+        apiPostUpdatePlayer().then(() => {
+          router.push({
+            path: "/RankList",
+            query: {
+              playerID:
+                loggedInID.value.length > 10 ? id.value : loggedInID.value,
+              score: route.query.score,
+            },
+          });
+        });
+      }
+    });
+  } else {
+    apiPostUpdatePlayer();
+    router.push({
+      path: "/RankList",
+      query: {
+        playerID: loggedInID.value.length > 10 ? id.value : loggedInID.value,
+        score: route.query.score,
+      },
+    });
+  }
 }
 
 // watch(closePrefixKeyboard, (newValue) => {
@@ -174,7 +250,10 @@ function clickCheckRank() {
           <div
             class="keyboard-wrapper"
             @click="clickIdKeyboard"
-            :style="{ opacity: false ? '0.2' : '1' }"
+            :style="{
+              opacity: false ? '0.2' : '1',
+              border: isIDRepeat ? '2px solid red' : '2px solid black',
+            }"
           >
             <Keyboard
               :inputStyle="{
@@ -183,7 +262,7 @@ function clickCheckRank() {
                 border: 'none',
                 borderRadius: '48px',
               }"
-              :keyboardMarginTop="'90px'"
+              :keyboardMarginTop="'114px'"
               :placeholder="'請輸入遊戲ID'"
               :defaultLan="'zh'"
               :noLan="[]"
@@ -191,11 +270,18 @@ function clickCheckRank() {
               :readonly="false"
               :textLimit="10"
               @value="emitsGetIdInput"
+              v-if="loggedInID.length > 10"
             />
+            <div class="logged-in-id" v-else>
+              <div>
+                {{ loggedInID }}
+              </div>
+              <div>{{ loggedInID.length + "/" + "10" }}</div>
+            </div>
           </div>
         </li>
       </ul>
-      <div class="consent-form" v-if="emailChecked">
+      <div class="consent-form" v-if="emailChecked && loggedInID.length > 10">
         <button class="consent-text" type="button" @click="clickConsentAgree">
           <div
             class="radio"
@@ -243,15 +329,25 @@ function clickCheckRank() {
         <button
           class="main-btn success-btn"
           :style="{
-            opacity: isConsentFormAgree && id ? '1' : '0.5',
+            opacity:
+              (isConsentFormAgree && id.length) || loggedInID.length <= 10
+                ? '1'
+                : '0.5',
           }"
-          :disabled="isConsentFormAgree && id"
+          :disabled="
+            !((isConsentFormAgree && id.length) || loggedInID.length <= 10)
+          "
           type="button"
           @click="clickCheckRank"
           v-if="emailChecked"
         >
-          <img :src="iconRank" alt="" />
-          <div>登入排行</div>
+          <img :src="iconRank" alt="" v-if="!isLoging" />
+          <div>{{ isLoging ? "登入中" : "登入排行" }}</div>
+          <div class="dot" v-if="isLoging">
+            <div>.</div>
+            <div>.</div>
+            <div>.</div>
+          </div>
         </button>
       </div>
     </div>
@@ -378,6 +474,20 @@ function clickCheckRank() {
           font-size: 36px;
           letter-spacing: 3.6px;
           color: #ffffff;
+        }
+        .logged-in-id {
+          width: 100%;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          height: 96px;
+          font-family: GenSenRounded;
+          font-weight: 500;
+          font-size: 36px;
+          letter-spacing: 3.6px;
+          color: #9eb4c8;
+          padding-left: 32px;
+          padding-right: 32px;
         }
       }
     }
