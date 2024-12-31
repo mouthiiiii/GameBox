@@ -65,6 +65,9 @@ const props = defineProps({
           font-weight: 900;
           font-size: 80px;
           letter-spacing: 6.4px;
+           /* 添加黑色外框 */
+          -webkit-text-stroke: 1px black; /* 外框顏色及寬度 */
+          text-stroke: 1px black; /* Firefox 可能需要額外支持 */
         }
       }
     }

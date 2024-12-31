@@ -491,10 +491,11 @@ watch(count, (newValue) => {
       stairSpeed.value += 0.5;
     }
   }
+
   if (stairSpeed.value <= 10) {
-    stairSpeed.value += 0.03;
+    stairSpeed.value = 2 + 8 * ((1 - Math.exp(-Math.log(9) / 120)) * newValue)
+    console.log(stairSpeed.value)
   }
-  console.log(stairSpeed.value);
   // if(newValue === 10 || newValue === 20) {
   //   stairs.shift()
   // }
@@ -604,7 +605,7 @@ watch(count, (newValue) => {
       </li>
     </ul>
     <div class="grades">
-      <div>階梯</div>
+      <div>時間</div>
       <div class="count">{{ formattedCount }}</div>
     </div>
     <div>
@@ -853,6 +854,8 @@ watch(count, (newValue) => {
     font-weight: 700;
     font-size: 64px;
     color: #ffffff;
+    text-shadow: -3px -3px 0 #16414f, 3px -3px 0 #16414f,
+            -3px 3px 0 #16414f, 3px 3px 0 #16414f;
     .count {
       margin-left: 40px;
     }

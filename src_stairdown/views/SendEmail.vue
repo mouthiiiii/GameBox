@@ -4,10 +4,12 @@ import { useRoute, useRouter } from "vue-router";
 
 import DialogConsent from "../components/DialogConsent.vue";
 import Keyboard from "../components/keyboard/Keyboard.vue";
+import LoadingText from "../components/LoadingText.vue";
 
 import iconRank from "../assets/icon/rank.svg";
 import iconHome from "../assets/icon/home.svg";
 import iconTick from "../assets/icon/tick.svg";
+import arrowBorder from "../assets/icon/arrow-border.svg";
 import cloud1 from "../assets/stairsDown/material/cloud1.png";
 import cloud2 from "../assets/stairsDown/material/cloud2.png";
 import cloud3 from "../assets/stairsDown/material/cloud3.png";
@@ -17,34 +19,32 @@ const route = useRoute();
 const router = useRouter();
 
 const optionList = ["@gmail.com", "@yahoo.com.tw"];
-const btnActive = ref(false)
+const btnActive = ref(false);
 const closePrefixKeyboard = ref(false);
 const closeSuffixKeyboard = ref(false);
-const closeIdKeyboard = ref(false)
-const customEmail = ref('');
+const closeIdKeyboard = ref(false);
+const customEmail = ref("");
 const emailSuffix = ref(optionList[0]);
-const idBtnReadonly = ref(true)
-const id = ref('');
-const isConsentFormAgree = ref(false)
+const idBtnReadonly = ref(true);
+const id = ref("");
+const isConsentFormAgree = ref(false);
+const emailChecked = ref(false); // email 已經檢查過?
+const isVerifying = ref(false); // email 驗證中?
 
 const formattedCount = computed(() => {
   return route.query.score.toString().padStart(5, "0");
 });
 
-function mockAPICheckEmail (email, suffix) {
-  idBtnReadonly.value = !(email === 'mouth' && suffix === '@gmail.com')
-}
-
 function emitsGetPrefixInput(e) {
-  customEmail.value = e
+  customEmail.value = e;
 }
 
 function emitsGetSuffixInput(e) {
-  emailSuffix.value = e
+  emailSuffix.value = e;
 }
 
 function emitsGetIdInput(e) {
-  id.value = e
+  id.value = e;
 }
 
 function emitCloseModal() {
@@ -52,40 +52,49 @@ function emitCloseModal() {
 }
 
 function clickPrefixKeyboard() {
-  closeSuffixKeyboard.value = !closeSuffixKeyboard.value
-  closeIdKeyboard.value = !closeIdKeyboard.value
+  closeSuffixKeyboard.value = !closeSuffixKeyboard.value;
+  closeIdKeyboard.value = !closeIdKeyboard.value;
 }
 
 function clickSuffixKeyboard() {
-  closePrefixKeyboard.value = !closePrefixKeyboard.value
-  closeIdKeyboard.value = !closeIdKeyboard.value
+  closePrefixKeyboard.value = !closePrefixKeyboard.value;
+  closeIdKeyboard.value = !closeIdKeyboard.value;
 }
 
 function clickIdKeyboard() {
-  if(!idBtnReadonly.value) {
-    closeSuffixKeyboard.value = !closeSuffixKeyboard.value
-    closePrefixKeyboard.value = !closePrefixKeyboard.value
+  if (!idBtnReadonly.value) {
+    closeSuffixKeyboard.value = !closeSuffixKeyboard.value;
+    closePrefixKeyboard.value = !closePrefixKeyboard.value;
   }
 }
 
-function clickCheckEmail() {
-  mockAPICheckEmail(customEmail.value, emailSuffix.value)
-}
-
 function clickConsentAgree() {
-  isConsentFormAgree.value = !isConsentFormAgree.value
+  isConsentFormAgree.value = !isConsentFormAgree.value;
 }
 
 function clickShowConsent() {
-  btnActive.value = true
+  btnActive.value = true;
 }
 
 function clickHome() {
   router.push("/");
 }
 
-function clickCheckRank () {
-  router.push("/RankList")
+function clickCheckEmail() {
+  isVerifying.value = true;
+  setTimeout(() => {
+    isVerifying.value = false;
+    emailChecked.value = true;
+  }, 3000);
+  console.log(customEmail.value, emailSuffix.value);
+}
+
+function clickBackToEmailCheck() {
+  emailChecked.value = false;
+}
+
+function clickCheckRank() {
+  router.push("/RankList");
 }
 
 // watch(closePrefixKeyboard, (newValue) => {
@@ -119,13 +128,13 @@ function clickCheckRank () {
         </div>
       </div>
       <ul class="email-wrapper">
-        <li>
+        <li v-if="!emailChecked">
           <div class="input-key">Email(僅能綁定一組玩家名稱)</div>
           <div class="keyboard-wrapper">
             <div @click="clickPrefixKeyboard">
               <Keyboard
                 :inputStyle="{
-                  width: '328px',
+                  width: '390px',
                   height: '96px',
                   border: 'none',
                   borderRadius: '48px 0 0 48px',
@@ -142,11 +151,11 @@ function clickCheckRank () {
             <div @click="clickSuffixKeyboard">
               <Keyboard
                 :inputStyle="{
-                  width: '328px',
+                  width: '390px',
                   height: '96px',
                   border: 'none',
-                  borderRadius: '0 0 0 0',
-                  marginLeft: '-1px'
+                  borderRadius: '0 48px 48px 0',
+                  marginLeft: '-3px',
                 }"
                 :keyboardMarginTop="'14px'"
                 :defaultLan="'en'"
@@ -157,46 +166,94 @@ function clickCheckRank () {
                 @value="emitsGetSuffixInput"
               />
             </div>
-            <button class="confirm-wrapper" type="button" @click="clickCheckEmail">送出</button>
+            <!-- <button class="confirm-wrapper" type="button" @click="clickCheckEmail">送出</button> -->
           </div>
         </li>
-        <li>
+        <li v-if="emailChecked">
           <div class="input-key">玩家名稱</div>
-          <div class="keyboard-wrapper" @click="clickIdKeyboard" :style="{ opacity: idBtnReadonly?'0.2':'1'}">
-              <Keyboard
-                :inputStyle="{
-                  width: '780px',
-                  height: '96px',
-                  border: 'none',
-                  borderRadius: '48px',
-                }"
-                :keyboardMarginTop="'90px'"
-                :placeholder="'請輸入遊戲ID'"
-                :defaultLan="'zh'"
-                :noLan="[]"
-                :closeKeyboard="closeIdKeyboard"
-                :readonly="idBtnReadonly"
-                :textLimit="10"
-                @value="emitsGetIdInput"
-              />
-            </div>
+          <div
+            class="keyboard-wrapper"
+            @click="clickIdKeyboard"
+            :style="{ opacity: false ? '0.2' : '1' }"
+          >
+            <Keyboard
+              :inputStyle="{
+                width: '780px',
+                height: '96px',
+                border: 'none',
+                borderRadius: '48px',
+              }"
+              :keyboardMarginTop="'90px'"
+              :placeholder="'請輸入遊戲ID'"
+              :defaultLan="'zh'"
+              :noLan="[]"
+              :closeKeyboard="closeIdKeyboard"
+              :readonly="false"
+              :textLimit="10"
+              @value="emitsGetIdInput"
+            />
+          </div>
         </li>
       </ul>
-      <div class="consent-form">
+      <div class="consent-form" v-if="emailChecked">
         <button class="consent-text" type="button" @click="clickConsentAgree">
-          <div class="radio" :style="{ backgroundColor: isConsentFormAgree?'#67D5D9':'#FFFFFF'}">
-            <img :src="iconTick" alt="" v-if="isConsentFormAgree">
+          <div
+            class="radio"
+            :style="{
+              backgroundColor: isConsentFormAgree ? '#67D5D9' : '#FFFFFF',
+            }"
+          >
+            <img :src="iconTick" alt="" v-if="isConsentFormAgree" />
           </div>
           我同意
         </button>
-        <button class="consent-btn" type="button" @click="clickShowConsent">個人資料提供同意書</button>
+        <button class="consent-btn" type="button" @click="clickShowConsent">
+          個人資料提供同意書
+        </button>
       </div>
-      <button class="main-btn success-btn" :style="{
-        opacity: customEmail.length && isConsentFormAgree && id?'1':'0.5'
-      }" :disabled="!customEmail.length && isConsentFormAgree && id" type="button" @click="clickCheckRank">
-        <img :src="iconRank" alt="">
-        <div>查看排名</div>
-      </button>
+      <div class="flex btn-wrapper">
+        <button
+          class="main-btn success-btn"
+          :style="{
+            opacity:
+              customEmail.length > 0 && emailSuffix.includes('@') ? '1' : '0.5',
+          }"
+          :disabled="!customEmail.length > 0 && emailSuffix.includes('@')"
+          type="button"
+          @click="clickCheckEmail"
+          v-if="!emailChecked"
+        >
+          <div v-if="!isVerifying">下一步</div>
+          <div class="flex" v-else>
+            驗證中
+            <div class="dot">
+              <div>.</div>
+              <div>.</div>
+              <div>.</div>
+            </div>
+          </div>
+        </button>
+        <button
+          class="circle-btn success-btn"
+          v-if="emailChecked"
+          @click="clickBackToEmailCheck"
+        >
+          <img :src="arrowBorder" alt="" />
+        </button>
+        <button
+          class="main-btn success-btn"
+          :style="{
+            opacity: isConsentFormAgree && id ? '1' : '0.5',
+          }"
+          :disabled="isConsentFormAgree && id"
+          type="button"
+          @click="clickCheckRank"
+          v-if="emailChecked"
+        >
+          <img :src="iconRank" alt="" />
+          <div>登入排行</div>
+        </button>
+      </div>
     </div>
     <img class="cloud1" :src="cloud1" alt="" />
     <img class="cloud2" :src="cloud2" alt="" />
@@ -228,7 +285,7 @@ function clickCheckRank () {
     position: relative;
     z-index: 10;
     width: 780px;
-    min-height: 1127px;
+    min-height: 808px;
     .header {
       display: flex;
       flex-direction: column;
@@ -242,13 +299,17 @@ function clickCheckRank () {
           #ffe274 86.03%,
           #ff8f1f 96.52%
         );
-        -webkit-background-clip: text; /* Safari */
-        background-clip: text; /* Firefox */
-        color: transparent; /* 使文字顏色透明，顯示背景 */
+        -webkit-background-clip: text; /* 將背景應用於文字 */
+        background-clip: text; /* 適用於 Firefox */
+        color: transparent; /* 文字顏色設為透明，顯示背景 */
         font-family: GenSenRounded;
         font-weight: 900;
         font-size: 80px;
         letter-spacing: 6.4px;
+
+        /* 添加黑色外框 */
+        -webkit-text-stroke: 1px black; /* 外框顏色及寬度 */
+        text-stroke: 1px black; /* Firefox 可能需要額外支持 */
       }
       .content {
         position: relative;
@@ -285,7 +346,6 @@ function clickCheckRank () {
     }
     .email-wrapper {
       width: 100%;
-      min-height: 357px;
       .input-key {
         font-family: GenSenRounded;
         font-weight: 700;
@@ -293,6 +353,7 @@ function clickCheckRank () {
         letter-spacing: 3.6px;
         color: #ffffff;
         margin-top: 48px;
+        text-shadow: 4px 4px 12px #00000040;
       }
       .keyboard-wrapper {
         display: flex;
@@ -300,23 +361,23 @@ function clickCheckRank () {
         margin-top: 32px;
         border: 2px solid black;
         border-radius: 48px;
-        background-color: #FFFFFF;
+        background-color: #ffffff;
         .confirm-wrapper {
           position: absolute;
           right: 2px;
           width: 124px;
           height: 96px;
-          border-left: 2px solid #16414F;
+          border-left: 2px solid #16414f;
           display: flex;
           justify-content: center;
           align-items: center;
-          background-color: #00D9D8;
+          background-color: #00d9d8;
           border-radius: 0 48px 48px 0;
-            font-family: GenSenRounded;
-            font-weight: 500;
-            font-size: 36px;
-            letter-spacing: 3.6px;
-            color: #FFFFFF;
+          font-family: GenSenRounded;
+          font-weight: 500;
+          font-size: 36px;
+          letter-spacing: 3.6px;
+          color: #ffffff;
         }
       }
     }
@@ -331,7 +392,7 @@ function clickCheckRank () {
         font-family: GenSenRounded;
         font-weight: 500;
         font-size: 36px;
-        color: #FFFFFF;
+        color: #ffffff;
         .radio {
           width: 22px;
           height: 22px;
@@ -348,26 +409,61 @@ function clickCheckRank () {
         font-family: GenSenRounded;
         font-weight: 500;
         font-size: 36px;
-        color: #FFFF00;
+        color: #ffff00;
         text-decoration: underline;
         padding: 0;
       }
     }
-    .main-btn {
-      width: 500px;
-      height: 112px;
-      border-radius: 91px;
-      display: flex;
+    .btn-wrapper {
       justify-content: center;
-      align-items: center;
-      font-family: GenSenRounded;
-      font-weight: 700;
-      font-size: 64px;
-      letter-spacing: 19.2px;
-      color: #FFFFFF;
-      margin-right: auto;
-      margin-left: auto;
       margin-top: 80px;
+      .circle-btn {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 50%;
+        width: 112px;
+        height: 112px;
+        margin-right: 24px;
+      }
+      .main-btn {
+        width: 500px;
+        height: 112px;
+        border-radius: 91px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: GenSenRounded;
+        font-weight: 700;
+        font-size: 64px;
+        letter-spacing: 19.2px;
+        color: #ffffff;
+
+        img {
+          margin-right: 20px;
+        }
+        .dot {
+          display: flex;
+          div {
+            animation: loadingDot 1.5s infinite;
+          }
+          @for $i from 1 through 3 {
+            div:nth-child(#{$i}) {
+              animation-delay: (0.1s * ($i - 1));
+            }
+          }
+          @keyframes loadingDot {
+            0%,
+            50%,
+            100% {
+              transform: translateY(0);
+            }
+            25% {
+              transform: translateY(-20px); // 往上移動的高度
+            }
+          }
+        }
+      }
     }
   }
   .cloud1,
@@ -399,6 +495,9 @@ function clickCheckRank () {
     bottom: 0;
     left: 0;
     width: 100%;
+  }
+  .flex {
+    display: flex;
   }
 }
 </style>
