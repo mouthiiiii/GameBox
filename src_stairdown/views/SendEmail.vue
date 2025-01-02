@@ -4,12 +4,13 @@ import { useRoute, useRouter } from "vue-router";
 
 import DialogConsent from "../components/DialogConsent.vue";
 import Keyboard from "../components/keyboard/Keyboard.vue";
-import LoadingText from "../components/LoadingText.vue";
 
 import iconRank from "../assets/icon/rank.svg";
 import iconHome from "../assets/icon/home.svg";
 import iconTick from "../assets/icon/tick.svg";
 import arrowBorder from "../assets/icon/arrow-border.svg";
+import warning from "../assets/warning.svg";
+import catLittleHead from "../assets/catLittleHead.svg";
 import cloud1 from "../assets/stairsDown/material/cloud1.png";
 import cloud2 from "../assets/stairsDown/material/cloud2.png";
 import cloud3 from "../assets/stairsDown/material/cloud3.png";
@@ -25,6 +26,13 @@ const route = useRoute();
 const router = useRouter();
 
 const optionList = ["@gmail.com", "@yahoo.com.tw"];
+const warnIDRepeat = [
+  "喵～名字被占用啦!",
+  "名字好可愛～但被搶先了！",
+  "哎呀，這個名字有主了唷！",
+  "取新名字，喵星人也會喜歡！",
+  "抱歉啦～這名字被認領了～",
+];
 const btnActive = ref(false);
 const closePrefixKeyboard = ref(false);
 const closeSuffixKeyboard = ref(false);
@@ -60,6 +68,8 @@ const apiPostCheckEmail = async (email) => {
       email: email,
     });
     loggedInID.value = response.data;
+    isVerifying.value = false;
+    emailChecked.value = true;
   } catch (err) {
     console.error(err);
   }
@@ -82,6 +92,11 @@ const apiPostCheckPlayerID = async (playerID) => {
 
 const formattedCount = computed(() => {
   return route.query.score.toString().padStart(5, "0");
+});
+
+const randomWarnMessage = computed(() => {
+  const randomIndex = Math.floor(Math.random() * warnIDRepeat.length);
+  return warnIDRepeat[randomIndex];
 });
 
 function emitsGetPrefixInput(e) {
@@ -131,14 +146,16 @@ function clickHome() {
 }
 
 function clickCheckEmail() {
-  isVerifying.value = true;
-  apiPostCheckEmail(customEmail.value + emailSuffix.value).then(() => {
-    isVerifying.value = false;
-    emailChecked.value = true;
-  });
+  if (!isVerifying.value) {
+    isVerifying.value = true;
+    apiPostCheckEmail(customEmail.value + emailSuffix.value);
+  }
 }
 
 function clickBackToEmailCheck() {
+  customEmail.value = "";
+  emailSuffix.value = optionList[0];
+  isIDRepeat.value = false;
   emailChecked.value = false;
 }
 
@@ -242,7 +259,6 @@ function clickCheckRank() {
                 @value="emitsGetSuffixInput"
               />
             </div>
-            <!-- <button class="confirm-wrapper" type="button" @click="clickCheckEmail">送出</button> -->
           </div>
         </li>
         <li v-if="emailChecked">
@@ -252,13 +268,13 @@ function clickCheckRank() {
             @click="clickIdKeyboard"
             :style="{
               opacity: false ? '0.2' : '1',
-              border: isIDRepeat ? '2px solid red' : '2px solid black',
+              border: isIDRepeat ? '8px solid red' : '2px solid black',
             }"
           >
             <Keyboard
               :inputStyle="{
                 width: '780px',
-                height: '96px',
+                height: isIDRepeat ? '80px' : '96px',
                 border: 'none',
                 borderRadius: '48px',
               }"
@@ -268,7 +284,7 @@ function clickCheckRank() {
               :noLan="[]"
               :closeKeyboard="closeIdKeyboard"
               :readonly="false"
-              :textLimit="10"
+              :textLimit="isIDRepeat ? 0 : 10"
               @value="emitsGetIdInput"
               v-if="loggedInID.length > 10"
             />
@@ -278,6 +294,11 @@ function clickCheckRank() {
               </div>
               <div>{{ loggedInID.length + "/" + "10" }}</div>
             </div>
+            <img class="img-warning" :src="warning" alt="" v-if="isIDRepeat" />
+          </div>
+          <div class="note" v-if="isIDRepeat">
+            <img :src="catLittleHead" alt="" />
+            {{ randomWarnMessage }}
           </div>
         </li>
       </ul>
@@ -449,6 +470,7 @@ function clickCheckRank() {
         letter-spacing: 3.6px;
         color: #ffffff;
         margin-top: 48px;
+        margin-left: 40px;
         text-shadow: 4px 4px 12px #00000040;
       }
       .keyboard-wrapper {
@@ -458,6 +480,7 @@ function clickCheckRank() {
         border: 2px solid black;
         border-radius: 48px;
         background-color: #ffffff;
+        box-sizing: border-box;
         .confirm-wrapper {
           position: absolute;
           right: 2px;
@@ -488,6 +511,38 @@ function clickCheckRank() {
           color: #9eb4c8;
           padding-left: 32px;
           padding-right: 32px;
+        }
+        .img-warning {
+          margin-right: 32px;
+        }
+      }
+      .note {
+        margin-left: 48px;
+        margin-top: 8px;
+        display: flex;
+        font-family: GenSenRounded;
+        font-weight: 500;
+        font-size: 32px;
+        letter-spacing: 3.2px;
+        color: #ffffff;
+        img {
+          margin-right: 12px;
+          animation: shake 0.3s forwards;
+        }
+
+        @keyframes shake {
+          0%,
+          40%,
+          80% {
+            transform: rotate(-10deg);
+          }
+          20%,
+          60% {
+            transform: rotate(10deg);
+          }
+          100% {
+            transform: rotate(0);
+          }
         }
       }
     }

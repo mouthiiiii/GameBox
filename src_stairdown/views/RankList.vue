@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import SVGTrophy from "../assets/SVGTrophy.vue";
 import iconHome from "../assets/icon/home.svg";
@@ -9,6 +9,10 @@ import { postGetScoreboard } from "../api/apiApp";
 
 const route = useRoute();
 const router = useRouter();
+
+const formattedCount = computed((score) => {
+  return route.query.score.toString().padStart(5, "0");
+});
 
 const allRank = ref([
   { playerID: "", score: 0 },
@@ -71,6 +75,7 @@ function clickShare() {
 }
 
 onMounted(() => {
+console.log(route.query)
   apiPostGetScoreboard(route.query)
 
   setTimeout(() => {
@@ -149,7 +154,12 @@ onMounted(() => {
       <ul class="list">
         <li
           class="list-item"
-          :style="{ animationDelay: `${0.85 + index * 0.1}s` }"
+          :class="{ animationRankLeftIn: !list.mark,
+            animationRankLargeIn: list.mark
+          }"
+          :style="{ animationDelay: `${0.85 + index * 0.1}s`,
+            backgroundColor: list.mark?'#01D9D8':'#FFFFFF'
+           }"
           v-for="(list, index) in normalList"
         >
           <div class="item-rank">{{ index + 4 }}</div>
@@ -159,12 +169,14 @@ onMounted(() => {
           >
             {{ list.playerID || "尚無人上榜" }}
           </div>
-          <div class="item-score">{{ list.score || "-" }}</div>
+          <div class="item-score" :style="{
+            color: list.mark?'#FFFFFF':'#FFA323'
+          }">{{ list.score || "-" }}</div>
         </li>
         <li class="player-item" v-show="playerScore.rank > 10">
           <div class="player-rank">{{ playerScore.rank <= 10 ? playerScore.rank:'-' }}</div>
           <div class="player-name">{{ playerScore.playerID }}</div>
-          <div class="player-score">{{ playerScore.score }}</div>
+          <div class="player-score">{{ formattedCount }}</div>
         </li>
       </ul>
       <div class="footer">
@@ -432,14 +444,34 @@ onMounted(() => {
         display: flex;
         justify-content: center;
         align-items: center;
-        transform: translateX(-150%);
-        animation: rankLeftIn 0.5s forwards;
+        &.animationRankLeftIn {
+          animation: rankLeftIn 0.5s forwards;
+          transform: translateX(-150%);
+        }
+        &.animationRankLargeIn {
+          opacity: 0;
+          animation: rankLargeIn 0.8s forwards;
+        }
         @keyframes rankLeftIn {
           0% {
             transform: translateX(-150%);
           }
           100% {
             transform: translateX(0);
+          }
+        }
+        @keyframes rankLargeIn {
+          0% {
+            opacity: 0;
+            transform: scale(0);
+          }
+          80% {
+            opacity: 1;
+            transform: scale(1.2);
+          }
+          100% {
+            opacity: 1;
+            transform: scale(1);
           }
         }
         &:not(:last-of-type) {

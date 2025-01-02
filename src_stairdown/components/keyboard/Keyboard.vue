@@ -552,8 +552,7 @@ onMounted(() => {
   .input {
     position: relative;
     z-index: 20;
-    // max-width: 219px;
-    margin-left: 5px;
+    margin-left: 24px;
     width: fit-content;
     height: 100%;
     direction: rtl;
