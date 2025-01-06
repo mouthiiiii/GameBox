@@ -49,10 +49,11 @@ const isLoging = ref(false); // 登入中?
 const loggedInID = ref(""); // 登入過的 ID
 
 const apiPostUpdatePlayer = async () => {
+  console.log('loggedInID' + loggedInID.value, 'id' + id.value)
   try {
     const response = await postUpdatePlayer({
       email: customEmail.value + emailSuffix.value,
-      playerID: loggedInID.length > 10 ? id.value : loggedInID.value,
+      playerID: loggedInID.value  === 'new_email_add' ? id.value : loggedInID.value,
       score: route.query.score,
       site: "NO",
     });
@@ -80,9 +81,7 @@ const apiPostCheckPlayerID = async (playerID) => {
     const response = await postCheckPlayerID({
       playerID: playerID,
     });
-    if (response.data) {
-      apiPostUpdatePlayer();
-    } else {
+    if (!response.data) {
       isIDRepeat.value = true;
     }
   } catch (err) {
@@ -161,8 +160,8 @@ function clickBackToEmailCheck() {
 
 function clickCheckRank() {
   isLoging.value = true;
-  if (loggedInID.value.length > 10) {
-    apiPostCheckPlayerID().then(() => {
+  if (loggedInID.value  === 'new_email_add') {
+    apiPostCheckPlayerID(id.value).then(() => {
       if (isIDRepeat.value) {
         isLoging.value = false;
       } else {
@@ -171,7 +170,7 @@ function clickCheckRank() {
             path: "/RankList",
             query: {
               playerID:
-                loggedInID.value.length > 10 ? id.value : loggedInID.value,
+              loggedInID.value  === 'new_email_add' ? id.value : loggedInID.value,
               score: route.query.score,
             },
           });
@@ -183,7 +182,7 @@ function clickCheckRank() {
     router.push({
       path: "/RankList",
       query: {
-        playerID: loggedInID.value.length > 10 ? id.value : loggedInID.value,
+        playerID: loggedInID.value  === 'new_email_add' ? id.value : loggedInID.value,
         score: route.query.score,
       },
     });
@@ -286,7 +285,7 @@ function clickCheckRank() {
               :readonly="false"
               :textLimit="isIDRepeat ? 0 : 10"
               @value="emitsGetIdInput"
-              v-if="loggedInID.length > 10"
+              v-if="loggedInID  === 'new_email_add'"
             />
             <div class="logged-in-id" v-else>
               <div>
@@ -302,7 +301,7 @@ function clickCheckRank() {
           </div>
         </li>
       </ul>
-      <div class="consent-form" v-if="emailChecked && loggedInID.length > 10">
+      <div class="consent-form" v-if="emailChecked && loggedInID  === 'new_email_add'">
         <button class="consent-text" type="button" @click="clickConsentAgree">
           <div
             class="radio"
@@ -351,12 +350,12 @@ function clickCheckRank() {
           class="main-btn success-btn"
           :style="{
             opacity:
-              (isConsentFormAgree && id.length) || loggedInID.length <= 10
+              (isConsentFormAgree && id.length) || loggedInID !== 'new_email_add'
                 ? '1'
                 : '0.5',
           }"
           :disabled="
-            !((isConsentFormAgree && id.length) || loggedInID.length <= 10)
+            !((isConsentFormAgree && id.length) || loggedInID !== 'new_email_add')
           "
           type="button"
           @click="clickCheckRank"

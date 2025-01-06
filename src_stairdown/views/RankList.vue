@@ -10,45 +10,51 @@ import { postGetScoreboard } from "../api/apiApp";
 const route = useRoute();
 const router = useRouter();
 
-const formattedCount = computed((score) => {
+const formattedCount = computed(() => {
   return route.query.score.toString().padStart(5, "0");
 });
 
 const allRank = ref([
-  { playerID: "", score: 0 },
-  { playerID: "", score: 0 },
-  { playerID: "", score: 0 },
+  { playerID: "", score: 0, rank: 0, site: "", mark: false },
+  { playerID: "", score: 0, rank: 0, site: "", mark: false },
+  { playerID: "", score: 0, rank: 0, site: "", mark: false },
 ]);
 
 const playerScore = ref({
   rank: 100,
-  playerID: '',
-  score: ''
-})
+  playerID: "",
+  score: "",
+});
 
 const cardAnimationOpening = ref(false);
 const normalList = ref([]);
 
 const apiPostGetScoreboard = async (params) => {
   try {
-    const response = await postGetScoreboard(params)
-    allRank.value = response.data
+    const response = await postGetScoreboard(params);
+    allRank.value = response.data;
+    console.log(allRank.value);
     response.data.forEach((e) => {
-      if(e.mark) {
-        playerScore.value = e
+      if (e.mark) {
+        playerScore.value = e;
       }
-    })
+    });
     while (allRank.value.length < 3) {
       allRank.value = [
         ...allRank.value,
         {
           playerID: "",
           score: 0,
+          rank: 0,
+          site: "",
+          mark: false,
         },
       ];
     }
-    normalList.value = allRank.value.slice(3)
-    if(normalList.value < 7) {
+    normalList.value = allRank.value.slice(3);
+    console.log(normalList.value);
+    
+    if (normalList.value.length < 7) {
       for (let i = 0; i <= 9 - allRank.value.length; i++) {
         normalList.value = [
           ...normalList.value,
@@ -59,24 +65,23 @@ const apiPostGetScoreboard = async (params) => {
         ];
       }
     } else {
-      normalList.value = normalList.value.slice(normalList.value.length - 7)
+      normalList.value = normalList.value.slice(normalList.value.length - 7);
     }
   } catch (err) {
-    console.error(err)
+    console.error(err);
   }
-}
+};
 
 function clickHome() {
   router.push("/");
 }
 
 function clickShare() {
-  router.push("/Share")
+  router.push("/Share");
 }
 
 onMounted(() => {
-console.log(route.query)
-  apiPostGetScoreboard(route.query)
+  apiPostGetScoreboard(route.query);
 
   setTimeout(() => {
     cardAnimationOpening.value = true;
@@ -154,27 +159,36 @@ console.log(route.query)
       <ul class="list">
         <li
           class="list-item"
-          :class="{ animationRankLeftIn: !list.mark,
-            animationRankLargeIn: list.mark
+          :class="{
+            animationRankLeftIn: !list.mark,
+            animationRankLargeIn: list.mark,
           }"
-          :style="{ animationDelay: `${0.85 + index * 0.1}s`,
-            backgroundColor: list.mark?'#01D9D8':'#FFFFFF'
-           }"
+          :style="{
+            animationDelay: `${0.85 + index * 0.1}s`,
+            backgroundColor: list.mark ? '#01D9D8' : '#FFFFFF',
+          }"
           v-for="(list, index) in normalList"
         >
-          <div class="item-rank">{{ index + 4 }}</div>
+          <div class="item-rank">{{ list.rank }}</div>
           <div
             class="item-name"
             :style="{ color: list.playerID ? '#16414f' : '#ACD2DF' }"
           >
             {{ list.playerID || "尚無人上榜" }}
           </div>
-          <div class="item-score" :style="{
-            color: list.mark?'#FFFFFF':'#FFA323'
-          }">{{ list.score || "-" }}</div>
+          <div
+            class="item-score"
+            :style="{
+              color: list.mark ? '#FFFFFF' : '#FFA323',
+            }"
+          >
+            {{ list.score || "-" }}
+          </div>
         </li>
-        <li class="player-item" v-show="playerScore.rank > 10">
-          <div class="player-rank">{{ playerScore.rank <= 10 ? playerScore.rank:'-' }}</div>
+        <li class="player-item">
+          <div class="player-rank">
+            {{ playerScore.rank <= 10 ? playerScore.rank : "-" }}
+          </div>
           <div class="player-name">{{ playerScore.playerID }}</div>
           <div class="player-score">{{ formattedCount }}</div>
         </li>
@@ -437,7 +451,7 @@ console.log(route.query)
       overflow: hidden;
       .list-item {
         width: 94%;
-        height: 96px;
+        height: 84px;
         border: 2px solid #16414f;
         border-radius: 48px;
         background-color: #ffffff;
@@ -509,7 +523,7 @@ console.log(route.query)
         position: absolute;
         bottom: 0;
         width: 870px;
-        height: 96px;
+        height: 84px;
         padding-left: 70px;
         padding-right: 70px;
         background-color: #01d9d8;
