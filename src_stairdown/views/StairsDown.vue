@@ -341,13 +341,13 @@ function roleGoLeft() {
   btnLeftActive.value = true;
   player.speedX = -5;
   playerImage.src = chamLeft1;
-  roleGoLeftAnimation = setInterval(() => {
-    if (playerImage.src === chamLeft1) {
-      playerImage.src = chamLeft2;
-    } else {
-      playerImage.src = chamLeft1;
-    }
-  }, 150);
+  // roleGoLeftAnimation = setInterval(() => {
+  //   if (playerImage.src === chamLeft1) {
+  //     playerImage.src = chamLeft2;
+  //   } else {
+  //     playerImage.src = chamLeft1;
+  //   }
+  // }, 150);
 }
 
 function roleGoRight() {
@@ -356,13 +356,13 @@ function roleGoRight() {
   btnRightActive.value = true;
   player.speedX = 5;
   playerImage.src = chamRight1;
-  roleGoRightAnimation = setInterval(() => {
-    if (playerImage.src === chamRight1) {
-      playerImage.src = chamRight2;
-    } else {
-      playerImage.src = chamRight1;
-    }
-  }, 150);
+  // roleGoRightAnimation = setInterval(() => {
+  //   if (playerImage.src === chamRight1) {
+  //     playerImage.src = chamRight2;
+  //   } else {
+  //     playerImage.src = chamRight1;
+  //   }
+  // }, 150);
 }
 
 function roleStop() {

@@ -21,7 +21,6 @@ onMounted(() => {
     for(let i=0;i<tips.length;i++) {
         setTimeout(() => {
             tipsDOM.value += tips[i]
-            console.log(tips)
         }, i*100);
     }
     setTimeout(() => {

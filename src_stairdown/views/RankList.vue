@@ -101,7 +101,9 @@ onMounted(() => {
         <li class="honor-items">
           <div
             class="card"
-            :style="{ opacity: cardAnimationOpening ? '1' : '0' }"
+            :style="{ opacity: cardAnimationOpening ? '1' : '0',
+              backgroundColor: allRank[1].mark ? '#01D9D8': '#FFFFFF'
+             }"
           >
             <SVGTrophy color="#CBCCD0" />
             <div
@@ -110,7 +112,7 @@ onMounted(() => {
             >
               {{ allRank[1].playerID || "尚無人上榜" }}
             </div>
-            <div class="honor-score">{{ allRank[1].score || "-" }}</div>
+            <div class="honor-score" :style="{ color: allRank[1].mark ? '#FFFFFF': '#ffa323'}">{{ allRank[1].score || "-" }}</div>
           </div>
           <div class="stage no2">
             <div class="platform"></div>
@@ -120,7 +122,9 @@ onMounted(() => {
         <li class="honor-items">
           <div
             class="card"
-            :style="{ opacity: cardAnimationOpening ? '1' : '0' }"
+            :style="{ opacity: cardAnimationOpening ? '1' : '0',
+              backgroundColor: allRank[0].mark ? '#01D9D8': '#FFFFFF'
+             }"
           >
             <SVGTrophy color="#F9C710" />
             <div
@@ -129,7 +133,7 @@ onMounted(() => {
             >
               {{ allRank[0].playerID || "尚無人上榜" }}
             </div>
-            <div class="honor-score">{{ allRank[0].score || "-" }}</div>
+            <div class="honor-score" :style="{ color: allRank[0].mark ? '#FFFFFF': '#ffa323'}">{{ allRank[0].score || "-" }}</div>
           </div>
           <div class="stage no1">
             <div class="platform"></div>
@@ -139,16 +143,18 @@ onMounted(() => {
         <li class="honor-items">
           <div
             class="card"
-            :style="{ opacity: cardAnimationOpening ? '1' : '0' }"
+            :style="{ opacity: cardAnimationOpening ? '1' : '0',
+              backgroundColor: allRank[2].mark ? '#01D9D8': '#FFFFFF'
+             }"
           >
             <SVGTrophy color="#F89F1D" />
             <div
               class="honor-name"
               :style="{ color: allRank[2].playerID ? '#16414F' : '#ACD2DF' }"
             >
-              {{ allRank[1].playerID || "尚無人上榜" }}
+              {{ allRank[2].playerID || "尚無人上榜" }}
             </div>
-            <div class="honor-score">{{ allRank[2].score || "-" }}</div>
+            <div class="honor-score" :style="{ color: allRank[2].mark ? '#FFFFFF': '#ffa323'}">{{ allRank[2].score || "-" }}</div>
           </div>
           <div class="stage no3">
             <div class="platform"></div>
