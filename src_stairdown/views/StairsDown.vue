@@ -627,8 +627,11 @@ watch(count, (newValue) => {
       <button
         class="control"
         type="button"
-        @touchstart="roleGoLeft"
-        @touchend="roleStop"
+        @pointerdown.prevent="roleGoLeft"
+        @pointerup="roleStop"
+        @pointerleave="roleStop"
+        @pointercancel="roleStop"
+        style="touch-action: none"
         @contextmenu.prevent
       >
         <div
@@ -645,8 +648,11 @@ watch(count, (newValue) => {
       <button
         class="control"
         type="button"
-        @touchstart="roleGoRight"
-        @touchend="roleStop"
+        @pointerdown.prevent="roleGoRight"
+        @pointerup="roleStop"
+        @pointerleave="roleStop"
+        @pointercancel="roleStop"
+        style="touch-action: none"
         @contextmenu.prevent
       >
         <div
